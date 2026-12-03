@@ -33,9 +33,12 @@ export function NavbarClient() {
 	const [scrolled, setScrolled] = useState(false)
 
 	useEffect(() => {
-		const onScroll = () => setScrolled(window.scrollY > 10)
-		window.addEventListener('scroll', onScroll, { passive: true })
-		return () => window.removeEventListener('scroll', onScroll)
+		const main = document.querySelector('main')
+		if (!main) return
+		const onScroll = () => setScrolled(main.scrollTop > 10)
+		onScroll()
+		main.addEventListener('scroll', onScroll, { passive: true })
+		return () => main.removeEventListener('scroll', onScroll)
 	}, [])
 
 	useEffect(() => {
@@ -52,7 +55,7 @@ export function NavbarClient() {
 					'border-b border-[#ffffff14]',
 					'transition-[background] duration-100',
 					scrolled || isOpen
-						? '[backdrop-filter:blur(20px)]'
+						? 'bg-bg/80 [backdrop-filter:blur(20px)]'
 						: 'bg-transparent',
 				)}
 			>
