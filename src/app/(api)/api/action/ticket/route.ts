@@ -14,7 +14,7 @@ import {
 	type ActionPayload,
 	type ActionTicketRecord,
 } from '@/services/action-ticket'
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { getCataloguePlugin } from '@/services/plugin-catalog'
 
 export const dynamic = 'force-dynamic'

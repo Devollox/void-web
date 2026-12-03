@@ -1,5 +1,5 @@
 import { auth } from '@api/auth/[...nextauth]/route'
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { redis } from '@/services/redis'
 import {
 	cleanText,

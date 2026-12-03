@@ -6,9 +6,9 @@ import {
 	formatDate,
 	getSortDate,
 	mapReleaseAssets,
-	ReleaseAsset,
-	ReleaseDownloadsItem,
-	ReleaseType,
+	type ReleaseAsset,
+	type ReleaseDownloadsItem,
+	type ReleaseType,
 } from '@/lib/github-releases-common'
 import { normalizeReleaseNotes } from '@/lib/release-notes'
 import { classifyRelease } from '@/lib/release-tags'

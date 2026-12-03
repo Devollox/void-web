@@ -6,9 +6,9 @@ import {
 	formatDate,
 	getSortDate,
 	mapReleaseAssets,
-	ReleaseAsset,
-	ReleaseDownloadsItem,
-	ReleaseType,
+	type ReleaseAsset,
+	type ReleaseDownloadsItem,
+	type ReleaseType,
 } from '@/lib/github-releases-common'
 import {
 	parseChromiumVersionFromNotes,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/parse-version'
 import { normalizeReleaseNotes } from '@/lib/release-notes'
 import { classifyRelease } from '@/lib/release-tags'
-import { extractPackageMeta, PackageJson } from './package-meta'
+import { extractPackageMeta, type PackageJson } from './package-meta'
 
 export interface ReleaseInfo {
 	version: string

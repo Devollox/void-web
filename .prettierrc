@@ -11,5 +11,6 @@
 	"arrowParens": "avoid",
 	"endOfLine": "lf",
 	"printWidth": 100,
-	"proseWrap": "preserve"
+	"proseWrap": "preserve",
+	"plugins": ["prettier-plugin-tailwindcss"]
 }

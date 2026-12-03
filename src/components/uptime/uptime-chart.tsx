@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import styles from './uptime-chart.module.scss'
-import { Incident } from '@/app/(api)/api/v1/incidents/route'
-import { ServiceUptime, DayData } from '@/app/(api)/api/v1/uptime/route'
+import { type Incident } from '@/app/(api)/api/v1/incidents/route'
+import { type ServiceUptime, type DayData } from '@/app/(api)/api/v1/uptime/route'
 
 interface UptimeData {
 	webhook: ServiceUptime

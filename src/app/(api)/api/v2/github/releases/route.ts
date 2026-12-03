@@ -1,10 +1,10 @@
 import { githubHeaders } from '@/lib/github-headers'
 import { NextResponse } from 'next/server'
 import {
-	GithubApp,
-	GithubAsset,
-	GithubRelease,
-	LatestReleaseInfo,
+	type GithubApp,
+	type GithubAsset,
+	type GithubRelease,
+	type LatestReleaseInfo,
 } from '../../../v1/github/releases/route'
 
 export type OsPlatform = 'windows' | 'macos' | 'linux'

@@ -1,5 +1,5 @@
 import { leftNotFound, rightNotFound } from '@/app/not-found'
-import { AuthorConfigsResponse } from '@/services/firebase'
+import { type AuthorConfigsResponse } from '@/services/firebase'
 import { auth } from '@api/auth/[...nextauth]/route'
 import Footer from '@components/footer'
 import Page from '@components/page'

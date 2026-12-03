@@ -1,4 +1,4 @@
-import { Config } from '@/services/firebase'
+import { type Config } from '@/services/firebase'
 import Footer from '@components/footer'
 import Page from '@components/page'
 import PageHeader from '@components/page-header'

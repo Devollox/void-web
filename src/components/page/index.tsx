@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import Header from '../navbar/index'
 import styles from './page.module.scss'
 
@@ -10,11 +10,10 @@ type PageProps = {
 export default function Page({
 	children,
 	home = false,
-	isApiHost,
-}: PageProps & { isApiHost?: boolean }) {
+}: PageProps) {
 	return (
 		<>
-			<Header isApiHost={isApiHost} />
+			<Header />
 			<main className={`${styles.main} ${home ? styles.home : styles.normal}`}>{children}</main>
 		</>
 	)

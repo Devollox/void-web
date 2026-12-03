@@ -2,7 +2,7 @@ import Footer from '@components/footer'
 import Page from '@components/page'
 import PageHeader from '@components/page-header'
 import type { Metadata } from 'next'
-import { ApiEndpoint } from './api-client'
+import { type ApiEndpoint } from './api-client'
 import { ApiDocsClient } from './api-docs-client'
 
 export const metadata: Metadata = {

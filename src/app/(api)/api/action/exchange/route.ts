@@ -8,7 +8,7 @@ import {
 	isRecord,
 	type ActionPayload,
 } from '@/services/action-ticket'
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -46,7 +46,7 @@ function readActionPayload(value: unknown): ActionPayload | null {
 		if (typeof parsed.configId !== 'string' || !parsed.configId) return null
 		if (typeof parsed.title !== 'string') return null
 		if (!isRecord(parsed.configData)) return null
-		if (!Array.isArray((parsed.configData as any).statusCycles)) return null
+		if (!Array.isArray(parsed.configData.statusCycles)) return null
 		return parsed as unknown as ActionPayload
 	}
 

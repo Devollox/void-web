@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import styles from '../../presence/[id]/config-details.module.scss'
 
 type Props = {

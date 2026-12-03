@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server'
+import { type NextRequest } from 'next/server'
 
 type Params = { params: Promise<{ provider: string }> }
 

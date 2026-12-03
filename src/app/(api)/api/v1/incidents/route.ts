@@ -1,5 +1,5 @@
 import { redis } from '@/services/redis'
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 export const revalidate = 0
 

@@ -1,5 +1,5 @@
 import { admin } from '@/services/firebase-admin'
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 const db = admin.database()
 

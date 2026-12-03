@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:    var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: articulat-cf, sans-serif;
+
+  --spacing: 0.25rem;
+
+  --radius-sm:      4px;
+  --radius-md:      6px;
+  --radius-lg:      8px;
+  --radius-xl:      10px;
+  --radius-full:    9999px;
+  --radius-badge:   4px;
+  --radius-chip:    6px;
+  --radius-control: 8px;
+  --radius-card:    10px;
+
+  --speed-highlight-fade-in:  0s;
+  --speed-highlight-fade-out: 0.15s;
+  --speed-fast:               0.1s;
+  --speed-normal:             0.25s;
+  --speed-slow:               0.35s;
+  --ease-out:                 cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-out-cubic:           cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out-expo:            cubic-bezier(0.19, 1, 0.22, 1);
+
+  --color-text:             #ffffff;
+  --color-text-secondary:   #97979a;
+  --color-text-tertiary:    #6b6f76;
+  --color-text-muted:       #4a4c52;
+  --color-text-dark:        #09090a;
+
+  --color-bg:               #09090a;
+  --color-bg-secondary:     #121213;
+  --color-bg-tertiary:      #18181a;
+  --color-bg-elevated:      #1f2023;
+  --color-bg-quaternary:    #27282c;
+
+  --color-border:           #212224;
+  --color-border-secondary: #2c2d30;
+
+  --color-accent:           #3c83f6;
+  --color-accent-hover:     #60a5fa;
+
+  --color-yellow: #def135;
+  --color-blue:   #3c83f6;
+  --color-red:    #ed6666;
+  --color-green:  #4caf78;
+  --color-warn:   #d5a24a;
+
+  --color-gray-5:  #09090a;
+  --color-gray-8:  #121213;
+  --color-gray-12: #18181a;
+  --color-gray-16: #1f2023;
+  --color-gray-20: #27282c;
+  --color-gray-30: #4a4c52;
+  --color-gray-40: #6b6f76;
+  --color-gray-50: #82858c;
+  --color-gray-60: #97979a;
+  --color-gray-70: #b0b3b8;
+  --color-gray-80: #c9cbd0;
+  --color-gray-90: #e2e3e5;
+  --color-gray-94: #efeff0;
+}
+
+:root {
+  --nav-max-width:     1436px;
+  --content-max-width: 1344px;
+
+  --bg:               #09090a;
+  --bg-secondary:     #121213;
+  --bg-tertiary:      #18181a;
+  --bg-elevated:      #1f2023;
+  --bg-quaternary:    #27282c;
+
+  --text:             #ffffff;
+  --text-secondary:   #97979a;
+  --text-tertiary:    #6b6f76;
+  --text-muted:       #4a4c52;
+
+  --border:           #212224;
+  --border-secondary: #2c2d30;
+
+  --control-hover:    #ffffff14;
+  --control-selected: #ffffff1f;
+
+  --accent:           #3c83f6;
+  --accent-hover:     #60a5fa;
+
+  --selection-bg:     rgba(161, 166, 179, 0.22);
+  --focus-ring:       #a1a6b3;
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-color: var(--border);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body::-webkit-scrollbar {
+    display: none;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    outline: none;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .container {
+    width: 100%;
+    max-width: var(--content-max-width);
+    padding-inline: 1.25rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .container {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 120rem) {
+    .container {
+      padding-inline: 3rem;
+    }
+  }
+
+  .scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes navMenuIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
