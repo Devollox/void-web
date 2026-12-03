@@ -100,7 +100,7 @@ export function ConfigsDropdown() {
 							className='mt-2 flex items-center gap-3 rounded-md px-7 py-4 text-[12px] text-text-secondary transition-[background-color] duration-[150ms] ease-out hover:bg-bg-secondary hover:duration-[0ms]'
 						>
 							<span className='flex-1'>
-								Guide who to create your own configs and share them with the community.
+								Guide how to create your own configs and share them with the community.
 							</span>
 							<div className='ml-auto flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-text-tertiary'>
 								Read more
