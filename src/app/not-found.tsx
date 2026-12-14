@@ -1,5 +1,5 @@
 import Footer from '@components/footer'
-import Page from '@components/page'
+import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
 import type { Metadata } from 'next'

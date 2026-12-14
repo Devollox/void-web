@@ -2,7 +2,7 @@ import { mapRawToConfig, mapRawToPlugin, mapRawToStatus } from '@/services/fireb
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
 import { NextResponse } from 'next/server'
-import { ConfigKind } from '../route'
+import { type ConfigKind } from '../route'
 
 const db = admin.database()
 const USER_CACHE_TTL = 60

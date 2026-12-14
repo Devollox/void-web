@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import styles from './uptime-chart.module.scss'
-import { Incident } from '@/app/(api)/api/v1/incidents/route'
-import { ServiceUptime, DayData } from '@/app/(api)/api/v1/uptime/route'
+import { type Incident } from '@/app/(api)/api/v1/incidents/route'
+import { type ServiceUptime, type DayData } from '@/app/(api)/api/v1/uptime/route'
 
 interface UptimeData {
 	webhook: ServiceUptime
@@ -13,24 +13,31 @@ interface UptimeData {
 
 function getBarClass(day: DayData) {
 	if (day.total === 0) return styles.bar_no_data
+
 	if (day.uptime >= 99) return styles.bar_operational
+
 	if (day.uptime >= 80) return styles.bar_degraded
+
 	return styles.bar_down
 }
 
 function getUptimeClass(uptime: number) {
 	if (uptime >= 99) return styles.service_uptime_good
+
 	if (uptime >= 80) return styles.service_uptime_warn
+
 	return styles.service_uptime_bad
 }
 
 function formatDate(dateStr: string) {
 	const d = new Date(dateStr)
+
 	return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 function formatDateTime(dateStr: string) {
 	const d = new Date(dateStr)
+
 	return d.toLocaleDateString('en-US', {
 		month: 'short',
 		day: 'numeric',

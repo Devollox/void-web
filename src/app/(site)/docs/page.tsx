@@ -1,5 +1,5 @@
+import Page from '@/components/page'
 import Footer from '@components/footer'
-import Page from '@components/page'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
 import { InfoBox } from '@components/status-info/info-box'

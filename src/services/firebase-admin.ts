@@ -1,3 +1,4 @@
+import 'server-only'
 import * as firebaseAdminModule from 'firebase-admin'
 
 const firebaseAdmin = (firebaseAdminModule as any).default || firebaseAdminModule

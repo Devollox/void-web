@@ -1,7 +1,7 @@
 import { githubHeaders } from '@/lib/github-headers'
 import { NextResponse } from 'next/server'
-import { LatestReleaseInfo } from '../../../v1/github/releases/route'
-import { GithubReleasePayload, OsPlatform, selectAsset } from '../../../v2/github/releases/route'
+import { type LatestReleaseInfo } from '../../../v1/github/releases/route'
+import { type GithubReleasePayload, type OsPlatform, selectAsset } from '../../../v2/github/releases/route'
 
 async function fetchLatestReleaseFromGithub(platform: OsPlatform): Promise<LatestReleaseInfo> {
 	const headers = githubHeaders()

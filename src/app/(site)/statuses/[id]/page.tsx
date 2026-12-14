@@ -1,4 +1,4 @@
-import Page from '@components/page'
+import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import type { Metadata } from 'next'
 import { StatusDetailsClient } from './details-client'

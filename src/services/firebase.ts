@@ -87,6 +87,7 @@ function asRecord(raw: unknown): Record<string, unknown> {
 	if (typeof raw === 'object' && raw !== null) {
 		return raw as Record<string, unknown>
 	}
+
 	return {}
 }
 

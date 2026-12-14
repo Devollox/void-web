@@ -1,6 +1,6 @@
 import type { Plugin } from '@/services/firebase'
 import Footer from '@components/footer'
-import Page from '@components/page'
+import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { PluginsClient } from './plugins-client'
 import styles from './plugins.module.scss'

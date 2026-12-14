@@ -1,7 +1,7 @@
 import { getElectronMetadata } from '@/lib/parse-version'
 import { getLatestRelease } from '@/lib/releases-application'
 import Footer from '@components/footer'
-import Page from '@components/page'
+import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
 import layoutStyles from '@components/panel-layout/layout-panels.module.scss'

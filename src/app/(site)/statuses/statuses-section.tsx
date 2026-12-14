@@ -1,6 +1,6 @@
 import type { Status } from '@/services/firebase'
 import Footer from '@components/footer'
-import Page from '@components/page'
+import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { StatusClient } from './statuses-client'
 import styles from './statuses.module.scss'

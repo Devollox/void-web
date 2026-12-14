@@ -61,7 +61,9 @@ const RpcUser = memo(
 
 		useEffect(() => {
 			const nextSrc = avatarSrc || FALLBACK_AVATAR
+
 			if (prevSrcRef.current === nextSrc) return
+
 			prevSrcRef.current = nextSrc
 			setImgSrc(nextSrc)
 		}, [avatarSrc])
@@ -120,6 +122,7 @@ const RpcUser = memo(
 		return <div className={styles.rpc_user}>{content}</div>
 	}
 )
+
 RpcUser.displayName = 'RpcUser'
 
 const RpcActivityArt = memo(
@@ -129,8 +132,11 @@ const RpcActivityArt = memo(
 
 		useEffect(() => {
 			const nextSrc = src || FALLBACK_ART
+
 			if (lastSrcRef.current === nextSrc) return
+
 			lastSrcRef.current = nextSrc
+
 			if (imgRef.current) {
 				imgRef.current.src = nextSrc
 			}
@@ -156,6 +162,7 @@ const RpcActivityArt = memo(
 	},
 	(prevProps, nextProps) => prevProps.src === nextProps.src
 )
+
 RpcActivityArt.displayName = 'RpcActivityArt'
 
 const RpcActivityDetails = ({
@@ -199,6 +206,7 @@ const RpcButtons = memo(
 	),
 	(prevProps, nextProps) => JSON.stringify(prevProps.buttons) === JSON.stringify(nextProps.buttons)
 )
+
 RpcButtons.displayName = 'RpcButtons'
 
 const RpcActivity = ({
@@ -255,6 +263,7 @@ export default function RpcPreview({
 		if (currentButtons.label1 && currentButtons.url1) {
 			buttons.push({ label: currentButtons.label1, url: currentButtons.url1 })
 		}
+
 		if (currentButtons.label2 && currentButtons.url2) {
 			buttons.push({ label: currentButtons.label2, url: currentButtons.url2 })
 		}

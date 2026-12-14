@@ -15,7 +15,7 @@ export function SkeletonCard({ height = 'presence' }: SkeletonCardProps) {
 		>
 			<div className={styles.skeleton_card}>
 				<div className={styles.skeleton_card_header}>
-					<div className={styles.skeleton_title}></div>
+					<div className={styles.skeleton_title} />
 				</div>
 				<div
 					className={`${styles.skeleton_rpc_preview} ${
@@ -23,12 +23,12 @@ export function SkeletonCard({ height = 'presence' }: SkeletonCardProps) {
 							? styles.skeleton_rpc_preview_status
 							: styles.skeleton_rpc_preview_presence
 					}`}
-				></div>
+				 />
 				<div className={styles.skeleton_card_actions}>
-					<div className={styles.skeleton_download_tag}></div>
+					<div className={styles.skeleton_download_tag} />
 					<div className={styles.skeleton_action_buttons}>
-						<div className={styles.skeleton_btn_primary}></div>
-						<div className={styles.skeleton_btn_secondary}></div>
+						<div className={styles.skeleton_btn_primary} />
+						<div className={styles.skeleton_btn_secondary} />
 					</div>
 				</div>
 			</div>

@@ -6,9 +6,9 @@ import {
 	formatDate,
 	getSortDate,
 	mapReleaseAssets,
-	ReleaseAsset,
-	ReleaseDownloadsItem,
-	ReleaseType,
+	type ReleaseAsset,
+	type ReleaseDownloadsItem,
+	type ReleaseType,
 } from '@/lib/github-releases-common'
 import { normalizeReleaseNotes } from '@/lib/release-notes'
 import { classifyRelease } from '@/lib/release-tags'
@@ -116,7 +116,9 @@ export async function getUpdatesReleases(): Promise<{
 
 		releases = releases.sort((a, b) => {
 			const dateDiff = getSortDateLocal(b).getTime() - getSortDateLocal(a).getTime()
+
 			if (dateDiff !== 0) return dateDiff
+
 			return compareVersionsDesc(a.version, b.version)
 		})
 
@@ -200,6 +202,7 @@ export async function getUpdatesReleaseDownloads(): Promise<ReleaseDownloadsResu
 		.sort((a, b) => {
 			const aTag = a.tag
 			const bTag = b.tag
+
 			return bTag.localeCompare(aTag, undefined, {
 				numeric: true,
 				sensitivity: 'base',

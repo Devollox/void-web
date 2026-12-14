@@ -1,7 +1,7 @@
-import { Config, mapRawToConfig, mapRawToStatus, Status } from '@/services/firebase'
+import { type Config, mapRawToConfig, mapRawToStatus, type Status } from '@/services/firebase'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
-import { DataSnapshot } from 'firebase/database'
+import { type DataSnapshot } from 'firebase/database'
 import { NextResponse } from 'next/server'
 
 const db = admin.database()

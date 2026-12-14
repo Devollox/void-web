@@ -25,7 +25,8 @@ export default function StatsBlock() {
 				})
 			} catch {}
 		}
-		trackVisitor()
+
+		void trackVisitor()
 	}, [])
 
 	useEffect(() => {

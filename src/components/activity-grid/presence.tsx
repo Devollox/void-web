@@ -97,6 +97,7 @@ export function PresenceGrid({
 	useEffect(() => {
 		const t = setTimeout(() => setAnimateColors(true), 100)
 		const i = setInterval(() => setPreviewTick(prev => prev + 1), 3000)
+
 		return () => {
 			clearTimeout(t)
 			clearInterval(i)
@@ -106,32 +107,94 @@ export function PresenceGrid({
 	useEffect(() => {
 		if (loading) {
 			setShowEmpty(false)
+
 			return
 		}
+
 		if (localConfigs.length > 0) {
 			setShowEmpty(false)
+
 			return
 		}
+
 		const timer = setTimeout(() => setShowEmpty(true), 500)
+
 		return () => clearTimeout(timer)
 	}, [loading, localConfigs.length])
 
 	const showSkeletonFirst = loading && !localConfigs.length
 
+	const [openInAppStates, setOpenInAppStates] = useState<
+		Record<string, 'idle' | 'loading' | 'ready' | 'error'>
+	>({})
+	const [openInAppLinks, setOpenInAppLinks] = useState<Record<string, string>>({})
+	const [, setOpenInAppExpiry] = useState<Record<string, number>>({})
+
 	const handleOpenInApp = async (config: Config) => {
-		window.location.href = `voidpresence://import-config?title=${encodeURIComponent(
-			config.title
-		)}&data=${encodeURIComponent(JSON.stringify(config.configData))}`
+		const id = config.id
+		const current = openInAppStates[id] ?? 'idle'
+
+		if (current === 'loading') return
+
+		setOpenInAppStates(s => ({ ...s, [id]: 'loading' }))
+
+		const controller = new AbortController()
+		const timeout = window.setTimeout(() => controller.abort(), 15000)
+
+		try {
+			const res = await fetch('/api/action/ticket', {
+				method: 'POST',
+				credentials: 'same-origin',
+				cache: 'no-store',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				body: JSON.stringify({ kind: 'import-config', id }),
+				signal: controller.signal,
+			})
+
+			if (!res.ok) throw new Error('Could not prepare link.')
+
+			const data = (await res.json()) as { deepLink?: unknown; expiresIn?: unknown }
+
+			if (
+				typeof data.deepLink !== 'string' ||
+				!data.deepLink.startsWith('voidpresence://action?')
+			) {
+				throw new Error('Invalid link from server.')
+			}
+
+			if (typeof data.expiresIn !== 'number' || data.expiresIn <= 0) {
+				throw new Error('Invalid expiry from server.')
+			}
+
+			const expiry = Date.now() + (data.expiresIn as number) * 1000
+
+			setOpenInAppLinks(l => ({ ...l, [id]: data.deepLink as string }))
+			setOpenInAppExpiry(e => ({ ...e, [id]: expiry }))
+			setOpenInAppStates(s => ({ ...s, [id]: 'ready' }))
+
+			window.location.assign(data.deepLink as string)
+
+			window.setTimeout(
+				() => {
+					setOpenInAppLinks(l => ({ ...l, [id]: '' }))
+					setOpenInAppStates(s => ({ ...s, [id]: 'idle' }))
+				},
+				Math.max(0, expiry - Date.now())
+			)
+		} catch {
+			setOpenInAppStates(s => ({ ...s, [id]: 'error' }))
+			window.setTimeout(() => setOpenInAppStates(s => ({ ...s, [id]: 'idle' })), 3000)
+		} finally {
+			window.clearTimeout(timeout)
+		}
 
 		try {
 			await fetch('/api/v1/analytics/configs', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ type: 'presence_download', id: config.id }),
+				body: JSON.stringify({ type: 'presence_download', id }),
 			})
-		} catch {
-			return
-		}
+		} catch {}
 	}
 
 	const handleDelete = async (config: Config) => {
@@ -156,6 +219,7 @@ export function PresenceGrid({
 			if (!res.ok) {
 				const data = await res.json().catch(() => null)
 				const msg = data?.message || `Failed to delete config (${res.status})`
+
 				throw new Error(msg)
 			}
 
@@ -169,9 +233,11 @@ export function PresenceGrid({
 	}
 
 	const uniqueConfigsMap = new Map<string, Config>()
+
 	for (const c of localConfigs) {
 		uniqueConfigsMap.set(String(c.id), c)
 	}
+
 	const uniqueConfigs = Array.from(uniqueConfigsMap.values())
 
 	return (
@@ -282,9 +348,20 @@ export function PresenceGrid({
 
 									<div className={styles.card_actions}>
 										<div className={styles.card_buttons}>
-											<a className={styles.btn_primary} onClick={() => handleOpenInApp(config)}>
-												Open in app
-											</a>
+											<button
+												type='button'
+												className={styles.btn_primary}
+												disabled={(openInAppStates[config.id] ?? 'idle') === 'loading'}
+												onClick={() => void handleOpenInApp(config)}
+											>
+												{(openInAppStates[config.id] ?? 'idle') === 'loading'
+													? 'Preparing…'
+													: (openInAppStates[config.id] ?? 'idle') === 'error'
+														? 'Try again'
+														: openInAppLinks[config.id]
+															? 'Open again'
+															: 'Open in app'}
+											</button>
 											<a className={styles.btn_secondary} href={`/presence/${config.id}`}>
 												Show details
 											</a>

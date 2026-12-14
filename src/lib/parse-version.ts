@@ -3,6 +3,7 @@ export function parseElectronVersionFromNotes(notes: string): string | undefined
 
 	for (const line of lines) {
 		const match = line.match(/Updated\s+Electron\s+to\s+([0-9]+(?:\.[0-9]+){2})/i)
+
 		if (match?.[1]) {
 			return match[1]
 		}
@@ -20,6 +21,7 @@ export function parseElectronVersionFromNotes(notes: string): string | undefined
 			if (!line) break
 
 			const depsMatch = line.match(/Electron[^0-9]*([0-9]+(?:\.[0-9]+){2})/i)
+
 			if (depsMatch?.[1]) {
 				return depsMatch[1]
 			}
@@ -30,6 +32,7 @@ export function parseElectronVersionFromNotes(notes: string): string | undefined
 		if (!/electron/i.test(line)) continue
 
 		const simpleMatch = line.match(/Electron[^0-9]*([0-9]+(?:\.[0-9]+){2})/i)
+
 		if (simpleMatch?.[1]) {
 			return simpleMatch[1]
 		}
@@ -49,6 +52,7 @@ export async function getElectronMetadata(
 ): Promise<ElectronMetadata | null> {
 	const url = `https://releases.electronjs.org/release/v${electronVersion}`
 	const res = await fetch(url, { cache: 'force-cache' })
+
 	if (!res.ok) return null
 
 	const html = await res.text()
@@ -87,6 +91,7 @@ export function parseChromiumVersionFromNotes(notes: string): string | undefined
 			if (!line) break
 
 			const match = line.match(/Chromium[^0-9]*([0-9]+(?:\.[0-9]+){3})/i)
+
 			if (match?.[1]) {
 				return match[1]
 			}
@@ -97,6 +102,7 @@ export function parseChromiumVersionFromNotes(notes: string): string | undefined
 		if (!/chromium/i.test(line)) continue
 
 		const simpleMatch = line.match(/Chromium[^0-9]*([0-9]+(?:\.[0-9]+){3})/i)
+
 		if (simpleMatch?.[1]) {
 			return simpleMatch[1]
 		}
@@ -120,6 +126,7 @@ export function parseNodeJsVersionFromNotes(notes: string): string | undefined {
 			if (!line) break
 
 			const match = line.match(/Node\.?js[^0-9]*([0-9]+(?:\.[0-9]+){2})/i)
+
 			if (match?.[1]) {
 				return match[1]
 			}
@@ -130,6 +137,7 @@ export function parseNodeJsVersionFromNotes(notes: string): string | undefined {
 		if (!/node/i.test(line)) continue
 
 		const simpleMatch = line.match(/Node\.?js[^0-9]*([0-9]+(?:\.[0-9]+){2})/i)
+
 		if (simpleMatch?.[1]) {
 			return simpleMatch[1]
 		}
@@ -153,6 +161,7 @@ export function parseV8VersionFromNotes(notes: string): string | undefined {
 			if (!line) break
 
 			const match = line.match(/V8[^0-9]*([0-9]+(?:\.[0-9]+){2})/i)
+
 			if (match?.[1]) {
 				return match[1]
 			}
@@ -163,6 +172,7 @@ export function parseV8VersionFromNotes(notes: string): string | undefined {
 		if (!/v8/i.test(line)) continue
 
 		const simpleMatch = line.match(/V8[^0-9]*([0-9]+(?:\.[0-9]+){2})/i)
+
 		if (simpleMatch?.[1]) {
 			return simpleMatch[1]
 		}
@@ -196,13 +206,19 @@ export function parseBuildTagFromNotes(notes: string): string | undefined {
 
 	if (lines.length > 0) {
 		const firstLine = lines[0]?.trim()
+
 		if (!firstLine) return
 
 		if (/nightly/i.test(firstLine)) return 'nightly'
+
 		if (/stable/i.test(firstLine)) return 'stable'
+
 		if (/broken|failed|borked/i.test(firstLine)) return 'broken'
+
 		if (/pre-?release/i.test(firstLine)) return 'pre-release'
+
 		if (/alpha/i.test(firstLine)) return 'alpha'
+
 		if (/beta/i.test(firstLine)) return 'beta'
 	}
 
@@ -220,6 +236,7 @@ export async function getWailsMetadata(tag: string, name: string): Promise<Wails
 	)}/go.mod`
 
 	const res = await fetch(url, { cache: 'force-cache' })
+
 	if (!res.ok) return null
 
 	const content = await res.text()
@@ -233,6 +250,7 @@ export async function getWailsMetadata(tag: string, name: string): Promise<Wails
 
 		if (!goVersion && trimmed.startsWith('go ')) {
 			const parts = trimmed.split(/\s+/)
+
 			if (parts[1]) {
 				goVersion = parts[1]
 			}
@@ -240,6 +258,7 @@ export async function getWailsMetadata(tag: string, name: string): Promise<Wails
 
 		if (!wailsVersion && trimmed.includes('github.com/wailsapp/wails/v2')) {
 			const match = trimmed.match(/v([0-9]+(?:\.[0-9]+){1,2})/)
+
 			if (match?.[1]) {
 				wailsVersion = match[1]
 			}

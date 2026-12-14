@@ -4,7 +4,6 @@ import Logo from '@public/logo.png'
 import Image from 'next/image'
 import { memo, useEffect, useRef } from 'react'
 import RpcLabel from '../label'
-import styles from './rpc-preview.module.scss'
 
 type Cycle = {
 	details: string
@@ -50,28 +49,33 @@ const RpcActivityArt = memo(
 
 		useEffect(() => {
 			const nextSrc = src || FALLBACK_ART
+
 			if (lastSrcRef.current === nextSrc) return
+
 			lastSrcRef.current = nextSrc
+
 			if (imgRef.current) {
 				imgRef.current.src = nextSrc
 			}
 		}, [src])
 
 		return (
-			<div className={styles.activity_art}>
-				<img
-					ref={imgRef}
-					width={64}
-					height={64}
-					defaultValue={src || FALLBACK_ART}
-					alt='Activity art'
-					className={styles.large_art}
-					onError={e => {
-						lastSrcRef.current = FALLBACK_ART
-						;(e.target as HTMLImageElement).src = FALLBACK_ART
-					}}
-				/>
-				<div className={styles.art_overlay} />
+			<div className='relative size-16 shrink-0'>
+				<div className='size-16 overflow-hidden rounded-lg border border-border bg-bg-tertiary'>
+					<img
+						ref={imgRef}
+						width={64}
+						height={64}
+						src={src || FALLBACK_ART}
+						alt='Activity art'
+						className='size-full object-cover'
+						onError={e => {
+							lastSrcRef.current = FALLBACK_ART
+							;(e.target as HTMLImageElement).src = FALLBACK_ART
+						}}
+					/>
+				</div>
+				<div className='absolute -right-1 -bottom-1 size-5 rounded-md border-2 border-bg-secondary bg-gray-94' />
 			</div>
 		)
 	},
@@ -80,7 +84,7 @@ const RpcActivityArt = memo(
 
 RpcActivityArt.displayName = 'RpcActivityArt'
 
-const RpcPreview = memo(function RpcPreview({
+const RpcPreviewSection = memo(function RpcPreviewSection({
 	currentCycle,
 	currentImage,
 	currentButtons,
@@ -108,60 +112,81 @@ const RpcPreview = memo(function RpcPreview({
 	const imageSrc = currentImage?.largeImage || FALLBACK_ART
 
 	return (
-		<section id='rpc-preview-section' className={styles.rpc_section}>
-			<div className={`${styles.page_section_inner} ${styles.rpc_inner}`}>
-				<RpcLabel text='LIVE PRESENCE' />
-				<div className={styles.rpc_preview}>
-					<div className={styles.rpc_user}>
-						<div className={styles.rpc_avatar}>
-							<div className={styles.avatar_placeholder}>
-								<Image src={safeAvatarSrc} alt='Avatar' width={48} height={48} unoptimized />
-							</div>
-							<div className={styles.status_indicator} />
+		<section
+			id='rpc-preview-section'
+			className='mx-auto flex w-full max-w-[var(--homepage-max-width)] flex-col items-center justify-center gap-6 px-5 py-24 sm:px-[var(--homepage-padding-inset)] sm:py-32'
+		>
+			<RpcLabel text='LIVE PRESENCE' />
+
+			<div className='flex w-full max-w-[440px] flex-col gap-5 rounded-xl border border-border bg-bg-secondary p-5 sm:p-6'>
+				<div className='flex items-center gap-3.5'>
+					<div className='relative size-12 shrink-0'>
+						<div className='size-12 overflow-hidden rounded-full border border-border bg-bg-tertiary'>
+							<Image
+								src={safeAvatarSrc}
+								alt='Avatar'
+								width={48}
+								height={48}
+								unoptimized
+								className='size-full object-cover'
+							/>
 						</div>
-						<div>
-							<div className={styles.username}>{username}</div>
-							<div className={styles.discriminator}>{discriminator}</div>
-						</div>
+						<div className='absolute right-0 bottom-0 size-3 rounded-full border-2 border-bg-secondary bg-green' />
 					</div>
 
-					<div className={styles.rpc_activity}>
-						<div className={styles.activity_type}>{activityType}</div>
-						<div className={styles.activity_content}>
-							<RpcActivityArt src={imageSrc} />
+					<div className='min-w-0 flex-1'>
+						<div className='truncate text-[15px] font-semibold text-text-primary'>{username}</div>
+						<div className='font-mono text-xs text-text-tertiary'>{discriminator}</div>
+					</div>
+				</div>
 
-							<div className={styles.activity_details}>
-								<div className={styles.details_title}>{currentCycle.details}</div>
-								<div className={styles.details_state}>{currentCycle.state}</div>
-								<div className={styles.progress_bar}>
-									<div className={styles.progress_bg}>
-										<div className={styles.progress_fill} style={{ width: `${progress}%` }} />
-									</div>
-									<div className={styles.progress_time}>{progress}%</div>
+				<div className='flex flex-col gap-3'>
+					<div className='font-mono text-[11px] font-semibold tracking-wider text-text-tertiary uppercase'>
+						{activityType}
+					</div>
+
+					<div className='flex items-center gap-3.5'>
+						<RpcActivityArt src={imageSrc} />
+
+						<div className='flex min-w-0 flex-1 flex-col gap-1'>
+							<div className='truncate text-[14px] font-semibold text-text-primary'>
+								{currentCycle.details}
+							</div>
+							<div className='truncate text-xs text-text-secondary'>{currentCycle.state}</div>
+
+							<div className='mt-2 flex items-center gap-2.5'>
+								<div className='h-1 flex-1 overflow-hidden rounded-full bg-bg-elevated'>
+									<div
+										style={{ width: `${progress}%` }}
+										className='h-full rounded-full bg-text-primary transition-all duration-700 ease-out'
+									/>
 								</div>
+								<span className='min-w-8 text-right font-mono text-[11px] text-text-tertiary tabular-nums'>
+									{progress}%
+								</span>
 							</div>
 						</div>
-
-						{buttons.length > 0 && (
-							<div className={styles.rpc_buttons}>
-								{buttons.map((button, index) => (
-									<a
-										key={index}
-										href={button.url}
-										className={styles.rpc_btn}
-										target='_blank'
-										rel='noopener noreferrer'
-									>
-										{button.label}
-									</a>
-								))}
-							</div>
-						)}
 					</div>
+
+					{buttons.length > 0 && (
+						<div className='mt-1 flex flex-col gap-2'>
+							{buttons.map((button, index) => (
+								<a
+									key={index}
+									href={button.url}
+									target='_blank'
+									rel='noopener noreferrer'
+									className='flex h-9 w-full items-center justify-center rounded-md border border-border-secondary bg-bg-tertiary px-4 text-[13px] font-medium text-text transition-colors duration-[var(--speed-fast)] hover:bg-bg-elevated active:scale-[0.98]'
+								>
+									{button.label}
+								</a>
+							))}
+						</div>
+					)}
 				</div>
 			</div>
 		</section>
 	)
 })
 
-export default RpcPreview
+export default RpcPreviewSection

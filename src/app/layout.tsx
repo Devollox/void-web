@@ -1,19 +1,23 @@
-import { auth } from '@api/auth/[...nextauth]/route'
-import '@styles/globals.scss'
+﻿import { auth } from '@api/auth/[...nextauth]/route'
+import '@styles/globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { JetBrains_Mono } from 'next/font/google'
 import { NextAuthProvider } from './(site)/providers/session-provider'
+import localFont from 'next/font/local'
 
-const geistSans = Geist({
-	variable: '--font-geist-sans',
-	subsets: ['latin'],
+const inter = localFont({
+	src: '../../public/fonts/InterVariable.woff2',
+	variable: '--font-inter',
+	display: 'swap',
+	weight: '100 900',
 })
 
-const geistMono = Geist_Mono({
-	variable: '--font-geist-mono',
+const jetbrainsMono = JetBrains_Mono({
+	variable: '--font-jetbrains-mono',
 	subsets: ['latin'],
+	display: 'swap',
 })
 
 const siteUrl = 'https://voidpresence.com'
@@ -199,8 +203,8 @@ export default async function RootLayout({ children }: Props) {
 	const session = await auth()
 
 	return (
-		<html lang='en'>
-			<body className={`${geistSans.variable} ${geistMono.variable}`}>
+		<html lang='en' className={`${inter.variable} ${jetbrainsMono.variable}`}>
+			<body>
 				<NextAuthProvider session={session}>{children}</NextAuthProvider>
 				<Analytics />
 				<SpeedInsights />

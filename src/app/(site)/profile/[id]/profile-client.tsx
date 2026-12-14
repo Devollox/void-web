@@ -2,7 +2,7 @@
 
 import { PresenceGrid } from '@/components/activity-grid/presence'
 import { StatusesGrid } from '@/components/activity-grid/statuses'
-import { AuthorConfigsResponse, db, type Config, type Status } from '@/services/firebase'
+import { type AuthorConfigsResponse, db, type Config, type Status } from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
 import { Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'

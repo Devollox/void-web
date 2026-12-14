@@ -69,15 +69,19 @@ function findDepValue(
 	if (pkg.dependencies?.[name]) {
 		return { value: pkg.dependencies[name], kind: 'runtime' }
 	}
+
 	if (pkg.devDependencies?.[name]) {
 		return { value: pkg.devDependencies[name], kind: 'dev' }
 	}
+
 	if (pkg.peerDependencies?.[name]) {
 		return { value: pkg.peerDependencies[name], kind: 'runtime' }
 	}
+
 	if (pkg.optionalDependencies?.[name]) {
 		return { value: pkg.optionalDependencies[name], kind: 'runtime' }
 	}
+
 	return null
 }
 
@@ -88,6 +92,7 @@ export function extractPackageMeta(pkg: PackageJson | null): PackageMeta | null 
 
 	for (const def of INTERESTING_DEPENDENCIES) {
 		const found = findDepValue(pkg, def.name)
+
 		if (!found) continue
 
 		entries.push({
@@ -118,6 +123,7 @@ export async function getApplicationPackageJsonByTag(tag: string): Promise<Packa
 	})
 
 	if (!res.ok) return null
+
 	try {
 		return (await res.json()) as PackageJson
 	} catch {
@@ -137,6 +143,7 @@ export async function getInstallerPackageJsonByTag(tag: string): Promise<Package
 	})
 
 	if (!res.ok) return null
+
 	try {
 		return (await res.json()) as PackageJson
 	} catch {
@@ -156,6 +163,7 @@ export async function getUpdatesPackageJsonByTag(tag: string): Promise<PackageJs
 	})
 
 	if (!res.ok) return null
+
 	try {
 		return (await res.json()) as PackageJson
 	} catch {

@@ -4,7 +4,7 @@ import { InfoBox } from '@/components/status-info/info-box'
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import styles from '../../(site)/presence/presence.module.scss'
-import { ApiEndpoint, ApiSectionBase } from './api-client'
+import { type ApiEndpoint, ApiSectionBase } from './api-client'
 
 type Props = {
 	initialEndpoints: ApiEndpoint[]

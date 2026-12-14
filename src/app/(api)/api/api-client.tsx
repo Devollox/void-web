@@ -7,7 +7,6 @@ import layoutStyles from '@components/panel-layout/layout-panels.module.scss'
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import styles from '../../(site)/presence/presence.module.scss'
-import releaseStyles from '../../(site)/schedule/release-schedule.module.scss'
 import apiStyles from './api.module.scss'
 
 export type ApiGroupType =
@@ -347,14 +346,14 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 		<PanelLayout
 			left={left}
 			right={
-				<section className={releaseStyles.page_section}>
+				<section className={apiStyles.page_section}>
 					{right}
 					<div className={layoutStyles.preview_card_wrap}>
 						<div className={layoutStyles.preview_card}>
 							{v3Endpoints.length > 0 && (
 								<>
 									<div className={layoutStyles.preview_header}>
-										<h3 className={releaseStyles.preview_title}>{title}</h3>
+										<h3 className={apiStyles.preview_title}>{title}</h3>
 										<div className={layoutStyles.preview_badge}>
 											<span className={layoutStyles.preview_badge_text}>v3</span>
 										</div>
@@ -366,7 +365,7 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 							{v2Endpoints.length > 0 && (
 								<>
 									<div className={layoutStyles.preview_header}>
-										<h3 className={releaseStyles.preview_title}>{title}</h3>
+										<h3 className={apiStyles.preview_title}>{title}</h3>
 										<div className={layoutStyles.preview_badge}>
 											<span className={layoutStyles.preview_badge_text}>v2</span>
 										</div>
@@ -378,7 +377,7 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 							{v1Endpoints.length > 0 && (
 								<>
 									<div className={layoutStyles.preview_header}>
-										<h3 className={releaseStyles.preview_title}></h3>
+										<h3 className={apiStyles.preview_title} />
 										<div className={layoutStyles.preview_badge}>
 											<span className={layoutStyles.preview_badge_text}>v1</span>
 										</div>
@@ -390,7 +389,7 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 							{legacyEndpoints.length > 0 && (
 								<>
 									<div className={layoutStyles.preview_header}>
-										<h3 className={releaseStyles.preview_title}></h3>
+										<h3 className={apiStyles.preview_title} />
 										<div className={layoutStyles.preview_badge}>
 											<span className={layoutStyles.preview_badge_text}>v0</span>
 										</div>
@@ -399,7 +398,7 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 								</>
 							)}
 
-							<p className={releaseStyles.release_footer_note}>
+							<p className={apiStyles.release_footer_note}>
 								All endpoints respond with JSON and follow the same structure as your presence and
 								status configs.
 							</p>
