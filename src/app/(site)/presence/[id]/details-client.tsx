@@ -31,6 +31,26 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 
 	const { data: session } = useSession()
 
+	const [openInAppState, setOpenInAppState] = useState<'idle' | 'loading' | 'ready' | 'error'>(
+		'idle'
+	)
+	const [openInAppError, setOpenInAppError] = useState('')
+	const [openInAppLink, setOpenInAppLink] = useState('')
+	const [openInAppExpiresAt, setOpenInAppExpiresAt] = useState(0)
+
+	useEffect(() => {
+		if (!openInAppLink || !openInAppExpiresAt) return
+		const timer = window.setTimeout(
+			() => {
+				setOpenInAppLink('')
+				setOpenInAppExpiresAt(0)
+				setOpenInAppState('idle')
+			},
+			Math.max(0, openInAppExpiresAt - Date.now())
+		)
+		return () => window.clearTimeout(timer)
+	}, [openInAppLink, openInAppExpiresAt])
+
 	useEffect(() => {
 		let cancelled = false
 
@@ -280,26 +300,6 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 			</section>
 		)
 	}
-
-	const [openInAppState, setOpenInAppState] = useState<'idle' | 'loading' | 'ready' | 'error'>(
-		'idle'
-	)
-	const [openInAppError, setOpenInAppError] = useState('')
-	const [openInAppLink, setOpenInAppLink] = useState('')
-	const [openInAppExpiresAt, setOpenInAppExpiresAt] = useState(0)
-
-	useEffect(() => {
-		if (!openInAppLink || !openInAppExpiresAt) return
-		const timer = window.setTimeout(
-			() => {
-				setOpenInAppLink('')
-				setOpenInAppExpiresAt(0)
-				setOpenInAppState('idle')
-			},
-			Math.max(0, openInAppExpiresAt - Date.now())
-		)
-		return () => window.clearTimeout(timer)
-	}, [openInAppLink, openInAppExpiresAt])
 
 	const handleOpenInApp = async () => {
 		if (openInAppState === 'loading') return
