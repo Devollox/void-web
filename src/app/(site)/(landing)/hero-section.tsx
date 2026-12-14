@@ -10,7 +10,6 @@ export function NotificationBanner() {
 		<div className={styles.notification_banner} role='status'>
 			<div className={styles.notification_glow} />
 			<div className={styles.notification_dot} />
-
 			<div className={styles.notification_content}>
 				<span className={styles.notification_title}>
 					On the way to <strong>1,000</strong> downloads.
