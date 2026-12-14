@@ -31,6 +31,28 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 
 	const { data: session } = useSession()
 
+	const [openInAppState, setOpenInAppState] = useState<'idle' | 'loading' | 'ready' | 'error'>(
+		'idle'
+	)
+	const [openInAppError, setOpenInAppError] = useState('')
+	const [openInAppLink, setOpenInAppLink] = useState('')
+	const [openInAppExpiresAt, setOpenInAppExpiresAt] = useState(0)
+
+	useEffect(() => {
+		if (!openInAppLink || !openInAppExpiresAt) return
+
+		const timer = window.setTimeout(
+			() => {
+				setOpenInAppLink('')
+				setOpenInAppExpiresAt(0)
+				setOpenInAppState('idle')
+			},
+			Math.max(0, openInAppExpiresAt - Date.now())
+		)
+
+		return () => window.clearTimeout(timer)
+	}, [openInAppLink, openInAppExpiresAt])
+
 	useEffect(() => {
 		let cancelled = false
 
@@ -45,10 +67,12 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 						setConfig(null)
 						setDeleted(res.status === 404)
 					}
+
 					return
 				}
 
 				const data = await res.json()
+
 				if (!cancelled) setConfig(data)
 			} finally {
 				if (!cancelled) setLoading(false)
@@ -60,14 +84,18 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 				const res = await fetch(`/api/v1/configs/${configId}?kind=presence`, {
 					method: 'GET',
 				})
+
 				if (!res.ok) {
 					if (!cancelled && res.status === 404) {
 						setConfig(null)
 						setDeleted(true)
 					}
+
 					return
 				}
+
 				const data = await res.json()
+
 				if (!cancelled) setConfig(data)
 			} catch {}
 		}
@@ -85,6 +113,7 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 			} | null
 
 			if (!val) return
+
 			const now = Date.now()
 
 			const configsPing = val.configs
@@ -126,6 +155,7 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 			if (isPresenceDeleted) {
 				setConfig(null)
 				setDeleted(true)
+
 				return
 			}
 
@@ -167,9 +197,13 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 
 	useEffect(() => {
 		if (!config) return
+
 		const nextSrc = firstImage.largeImage || ''
+
 		if (lastBackdropSrcRef.current === nextSrc) return
+
 		lastBackdropSrcRef.current = nextSrc
+
 		if (backdropRef.current) {
 			backdropRef.current.src = nextSrc
 		}
@@ -177,6 +211,7 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 
 	const isOwnerClient = useMemo(() => {
 		if (!config) return false
+
 		if (!session?.user?.id || !session.user.name) return false
 
 		const tag = String(config.authorTag ?? '').padStart(4, '0')
@@ -190,10 +225,13 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 
 	const handleDelete = async () => {
 		if (!config) return
+
 		if (deleting) return
+
 		if (!isOwn) return
 
 		setDeleting(true)
+
 		try {
 			const res = await fetch(
 				`/api/v1/configs/${encodeURIComponent(String(config.id))}/delete?kind=presence`,
@@ -204,6 +242,7 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 
 			if (!res.ok) {
 				const data = await res.json().catch(() => null)
+
 				throw new Error(data?.message || `Failed to delete config (${res.status})`)
 			}
 
@@ -281,28 +320,9 @@ export function ConfigDetailsClient({ configId, initialPreviewTick }: Props) {
 		)
 	}
 
-	const [openInAppState, setOpenInAppState] = useState<'idle' | 'loading' | 'ready' | 'error'>(
-		'idle'
-	)
-	const [openInAppError, setOpenInAppError] = useState('')
-	const [openInAppLink, setOpenInAppLink] = useState('')
-	const [openInAppExpiresAt, setOpenInAppExpiresAt] = useState(0)
-
-	useEffect(() => {
-		if (!openInAppLink || !openInAppExpiresAt) return
-		const timer = window.setTimeout(
-			() => {
-				setOpenInAppLink('')
-				setOpenInAppExpiresAt(0)
-				setOpenInAppState('idle')
-			},
-			Math.max(0, openInAppExpiresAt - Date.now())
-		)
-		return () => window.clearTimeout(timer)
-	}, [openInAppLink, openInAppExpiresAt])
-
 	const handleOpenInApp = async () => {
 		if (openInAppState === 'loading') return
+
 		setOpenInAppState('loading')
 		setOpenInAppError('')
 

@@ -29,6 +29,28 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 
 	const { data: session } = useSession()
 
+	const [openInAppState, setOpenInAppState] = useState<'idle' | 'loading' | 'ready' | 'error'>(
+		'idle'
+	)
+	const [openInAppError, setOpenInAppError] = useState('')
+	const [openInAppLink, setOpenInAppLink] = useState('')
+	const [openInAppExpiresAt, setOpenInAppExpiresAt] = useState(0)
+
+	useEffect(() => {
+		if (!openInAppLink || !openInAppExpiresAt) return
+
+		const timer = window.setTimeout(
+			() => {
+				setOpenInAppLink('')
+				setOpenInAppExpiresAt(0)
+				setOpenInAppState('idle')
+			},
+			Math.max(0, openInAppExpiresAt - Date.now())
+		)
+
+		return () => window.clearTimeout(timer)
+	}, [openInAppLink, openInAppExpiresAt])
+
 	useEffect(() => {
 		let cancelled = false
 
@@ -43,10 +65,12 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 						setStatus(null)
 						setDeleted(res.status === 404)
 					}
+
 					return
 				}
 
 				const data = (await res.json()) as Status
+
 				if (!cancelled) setStatus(data)
 			} finally {
 				if (!cancelled) setLoading(false)
@@ -56,14 +80,18 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 		async function refetchStatus() {
 			try {
 				const res = await fetch(`/api/v1/configs/${statusId}?kind=status`, { method: 'GET' })
+
 				if (!res.ok) {
 					if (res.status === 404 && !cancelled) {
 						setStatus(null)
 						setDeleted(true)
 					}
+
 					return
 				}
+
 				const data = (await res.json()) as Status
+
 				if (!cancelled) setStatus(data)
 			} catch {}
 		}
@@ -81,6 +109,7 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 			} | null
 
 			if (!val) return
+
 			const now = Date.now()
 
 			const configsPing = val.configs
@@ -119,6 +148,7 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 			if (isStatusDeleted) {
 				setStatus(null)
 				setDeleted(true)
+
 				return
 			}
 
@@ -140,6 +170,7 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 
 	const isOwnerClient = useMemo(() => {
 		if (!status) return false
+
 		if (!session?.user?.id || !session.user.name) return false
 
 		const tag = String(status.authorTag ?? '').padStart(4, '0')
@@ -153,10 +184,13 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 
 	const handleDelete = async () => {
 		if (!status) return
+
 		if (deleting) return
+
 		if (!isOwn) return
 
 		setDeleting(true)
+
 		try {
 			const res = await fetch(
 				`/api/v1/configs/${encodeURIComponent(String(status.id))}/delete?kind=status`,
@@ -167,6 +201,7 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 
 			if (!res.ok) {
 				const data = await res.json().catch(() => null)
+
 				throw new Error(data?.message || `Failed to delete status (${res.status})`)
 			}
 
@@ -254,28 +289,9 @@ export function StatusDetailsClient({ statusId, initialPreviewTick }: Props) {
 	const currentCycle = { text: cycles[cycleIndex]?.text ?? '' }
 	const avatarSrc = status.authorAvatar || '/logo.png'
 
-	const [openInAppState, setOpenInAppState] = useState<'idle' | 'loading' | 'ready' | 'error'>(
-		'idle'
-	)
-	const [openInAppError, setOpenInAppError] = useState('')
-	const [openInAppLink, setOpenInAppLink] = useState('')
-	const [openInAppExpiresAt, setOpenInAppExpiresAt] = useState(0)
-
-	useEffect(() => {
-		if (!openInAppLink || !openInAppExpiresAt) return
-		const timer = window.setTimeout(
-			() => {
-				setOpenInAppLink('')
-				setOpenInAppExpiresAt(0)
-				setOpenInAppState('idle')
-			},
-			Math.max(0, openInAppExpiresAt - Date.now())
-		)
-		return () => window.clearTimeout(timer)
-	}, [openInAppLink, openInAppExpiresAt])
-
 	const handleOpenInApp = async () => {
 		if (openInAppState === 'loading') return
+
 		setOpenInAppState('loading')
 		setOpenInAppError('')
 
