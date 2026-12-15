@@ -1,5 +1,5 @@
-import 'server-only'
 import { createHash, randomBytes } from 'node:crypto'
+import 'server-only'
 
 export const ACTION_TICKET_TTL = 60
 export const ACTION_TICKET_MAX_BODY = 4096
@@ -10,7 +10,7 @@ export const ACTION_HEADERS = {
 	Pragma: 'no-cache',
 } as const
 
-export const SITE_ORIGIN = 'https://voidpresence.com'
+export const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_ORIGIN ?? 'https://voidpresence.com'
 
 export interface ImportConfigAction {
 	kind: 'import-config'
