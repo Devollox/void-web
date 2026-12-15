@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useSession } from 'next-auth/react'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
@@ -87,7 +87,7 @@ export function NavbarClient() {
 						aria-label='Navigate to home'
 						className='-ml-2 flex shrink-0 items-center rounded-lg px-2 transition-opacity duration-100 hover:opacity-60'
 					>
-						<img src='/welcome.svg' alt='Void Presence' className='h-[18px] w-auto invert' />
+						<img src='/welcome.svg' alt='Void Presence' className='h-[26px] w-auto' />
 					</Link>
 
 					<ul className='ml-2 hidden items-center gap-0.5 md:flex'>

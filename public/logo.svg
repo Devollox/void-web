@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <defs>
+    <!-- Background: near-black, single radial hint of dark indigo -->
+    <radialGradient id="bg" cx="40%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#111118"/>
+      <stop offset="100%" stop-color="#09090a"/>
+    </radialGradient>
+
+    <!-- Shape fill: clean white fading to off-white at edges -->
+    <linearGradient id="sf" x1="30%" y1="20%" x2="75%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4ccf5"/>
+    </linearGradient>
+
+    <!-- Dither Bayer 4×4 — only used as a very faint edge dissolve -->
+    <pattern id="d4" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="1" height="1" fill="#fff" fill-opacity="0.00"/>
+      <rect x="1" y="0" width="1" height="1" fill="#fff" fill-opacity="0.50"/>
+      <rect x="2" y="0" width="1" height="1" fill="#fff" fill-opacity="0.13"/>
+      <rect x="3" y="0" width="1" height="1" fill="#fff" fill-opacity="0.63"/>
+      <rect x="0" y="1" width="1" height="1" fill="#fff" fill-opacity="0.75"/>
+      <rect x="1" y="1" width="1" height="1" fill="#fff" fill-opacity="0.25"/>
+      <rect x="2" y="1" width="1" height="1" fill="#fff" fill-opacity="0.88"/>
+      <rect x="3" y="1" width="1" height="1" fill="#fff" fill-opacity="0.38"/>
+      <rect x="0" y="2" width="1" height="1" fill="#fff" fill-opacity="0.19"/>
+      <rect x="1" y="2" width="1" height="1" fill="#fff" fill-opacity="0.69"/>
+      <rect x="2" y="2" width="1" height="1" fill="#fff" fill-opacity="0.06"/>
+      <rect x="3" y="2" width="1" height="1" fill="#fff" fill-opacity="0.56"/>
+      <rect x="0" y="3" width="1" height="1" fill="#fff" fill-opacity="0.44"/>
+      <rect x="1" y="3" width="1" height="1" fill="#fff" fill-opacity="0.94"/>
+      <rect x="2" y="3" width="1" height="1" fill="#fff" fill-opacity="0.31"/>
+      <rect x="3" y="3" width="1" height="1" fill="#fff" fill-opacity="0.81"/>
+    </pattern>
+
+    <!-- Mask: dither only visible at outer edge of shapes, invisible inside -->
+    <radialGradient id="em" cx="50%" cy="50%" r="50%">
+      <stop offset="55%" stop-color="#000"/>
+      <stop offset="88%" stop-color="#fff" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#fff"/>
+    </radialGradient>
+    <mask id="dm">
+      <rect width="1000" height="1000" fill="url(#em)"/>
+    </mask>
+
+    <!-- Reusable shape paths -->
+    <path id="A"
+      d="M812.46,375h-117.58c-38.68,0-70.03-31.37-70-70.05l.08-117.45v-37.5
+         c0-13.81-11.19-25-25-25h-200c-13.81,0-25,11.19-25,25v200
+         c0,13.81,11.19,25,25,25h154.92c38.64,0,69.97,31.31,70,69.95l.08,117.55v37.5
+         c0,13.81,11.19,25,25,25h200c13.81,0,25-11.19,25-25v-200
+         c0-13.81-11.19-25-25-25H812.46Z"/>
+    <path id="B"
+      d="M562.46,625h-117.58c-38.68,0-70.03-31.37-70-70.05l.08-117.45v-37.5
+         c0-13.81-11.19-25-25-25h-200c-13.81,0-25,11.19-25,25v200
+         c0,13.81,11.19,25,25,25h154.92c38.64,0,69.97,31.31,70,69.95l.08,117.55v37.5
+         c0,13.81,11.19,25,25,25h200c13.81,0,25-11.19,25-25v-200
+         c0-13.81-11.19-25-25-25H562.46Z"/>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="1000" fill="url(#bg)"/>
+
+  <!-- Logo shapes -->
+  <use href="#A" fill="url(#sf)"/>
+  <use href="#B" fill="url(#sf)"/>
+
+  <!-- Dither edge dissolve — faint pixel dissolve where shapes meet bg -->
+  <use href="#A" fill="url(#d4)" mask="url(#dm)" opacity="0.45"/>
+  <use href="#B" fill="url(#d4)" mask="url(#dm)" opacity="0.45"/>
+</svg>

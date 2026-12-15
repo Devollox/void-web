@@ -4,8 +4,8 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
 import { JetBrains_Mono } from 'next/font/google'
-import { NextAuthProvider } from './(site)/providers/session-provider'
 import localFont from 'next/font/local'
+import { NextAuthProvider } from './(site)/providers/session-provider'
 
 const inter = localFont({
 	src: '../../public/fonts/InterVariable.woff2',

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="_Слой_1" viewBox="0 0 1000 1000" width="1000" height="1000"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><defs>
+    <style>
+      .st0 {
+        fill: #09090a;
+      }
+
+      .st1 {
+        fill: #f7f8f8;
+      }
+    </style>
+  </defs><path class="st0" d="M200,0h580c121.42,0,220,98.58,220,220v580c0,110.38-89.62,200-200,200H200C89.62,1000,0,910.38,0,800V200C0,89.62,89.62,0,200,0Z"></path><path class="st1" d="M812.46,375h-117.58c-38.68,0-70.03-31.37-70-70.05l.08-117.45v-37.5c0-13.81-11.19-25-25-25h-200c-13.81,0-25,11.19-25,25v200c0,13.81,11.19,25,25,25h154.92c38.64,0,69.97,31.31,70,69.95l.08,117.55v37.5c0,13.81,11.19,25,25,25h200c13.81,0,25-11.19,25-25v-200c0-13.81-11.19-25-25-25H812.46Z"></path><path class="st1" d="M562.46,625h-117.58c-38.68,0-70.03-31.37-70-70.05l.08-117.45v-37.5c0-13.81-11.19-25-25-25h-200c-13.81,0-25,11.19-25,25v200c0,13.81,11.19,25,25,25h154.92c38.64,0,69.97,31.31,70,69.95l.08,117.55v37.5c0,13.81,11.19,25,25,25h200c13.81,0,25-11.19,25-25v-200c0-13.81-11.19-25-25-25H562.46Z"></path></svg>
