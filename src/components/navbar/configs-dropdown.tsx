@@ -64,7 +64,7 @@ export function ConfigsDropdown() {
 						style={{ transformOrigin: 'top center' }}
 						className={cn(
 							'absolute top-full left-1/2 z-50 mt-2 w-[300px] -translate-x-1/2',
-							'overflow-hidden rounded-xl border border-border bg-bg p-1.5',
+							'overflow-hidden rounded-lg border border-border bg-bg p-1.5',
 							'[backdrop-filter:blur(32px)]',
 							'shadow-[0_8px_32px_rgba(0,0,0,0.55)]'
 						)}

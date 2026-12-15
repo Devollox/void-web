@@ -53,7 +53,7 @@ export default function StatusPage() {
 
 	const right = (
 		<section className={styles.page_section}>
-			<div className='overflow-hidden rounded-xl border border-border bg-bg-secondary'>
+			<div className='rounded-lglg overflow-hidden border border-border bg-bg-secondary'>
 				<div className='flex flex-col gap-4 p-5'>
 					<div className='flex items-center justify-between'>
 						<h3 className='text-[15px] font-semibold text-text-primary'>Service status</h3>
@@ -61,25 +61,33 @@ export default function StatusPage() {
 					<UptimeChart />
 				</div>
 			</div>
-			<div className='overflow-hidden rounded-xl border border-border bg-bg-secondary mt-4'>
+			<div className='mt-4 overflow-hidden rounded-lg border border-border bg-bg-secondary'>
 				<div className='flex flex-col gap-4 p-5'>
 					<div className='flex items-center justify-between'>
 						<h3 className='text-[15px] font-semibold text-text-primary'>Server configuration</h3>
 					</div>
 					<div className='rounded-lg border border-border bg-bg p-3'>
-						<p className='text-[12px] font-semibold uppercase tracking-wider text-text-muted'>CPU</p>
+						<p className='text-[12px] font-semibold tracking-wider text-text-muted uppercase'>
+							CPU
+						</p>
 						<p className='text-[13px] text-text-secondary'>1× 2.2 GHz</p>
 					</div>
 					<div className='rounded-lg border border-border bg-bg p-3'>
-						<p className='text-[12px] font-semibold uppercase tracking-wider text-text-muted'>RAM</p>
+						<p className='text-[12px] font-semibold tracking-wider text-text-muted uppercase'>
+							RAM
+						</p>
 						<p className='text-[13px] text-text-secondary'>0.5 GB</p>
 					</div>
 					<div className='rounded-lg border border-border bg-bg p-3'>
-						<p className='text-[12px] font-semibold uppercase tracking-wider text-text-muted'>Storage</p>
+						<p className='text-[12px] font-semibold tracking-wider text-text-muted uppercase'>
+							Storage
+						</p>
 						<p className='text-[13px] text-text-secondary'>10 GB HDD RAID</p>
 					</div>
 					<div className='rounded-lg border border-border bg-bg p-3'>
-						<p className='text-[12px] font-semibold uppercase tracking-wider text-text-muted'>Network</p>
+						<p className='text-[12px] font-semibold tracking-wider text-text-muted uppercase'>
+							Network
+						</p>
 						<p className='text-[13px] text-text-secondary'>1 dedicated IP · Moscow</p>
 					</div>
 				</div>

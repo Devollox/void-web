@@ -1,11 +1,11 @@
 'use client'
 
-import type { Config } from '@/services/firebase'
-import { Check, Copy, ExternalLink, LogOut, Zap } from 'lucide-react'
-import type { Session } from 'next-auth'
-import { signOut } from 'next-auth/react'
-import { useState } from 'react'
-import { normalizeTag } from './save-user-on-mount'
+import type { Config } from '@/services/firebase';
+import { Check, Copy, ExternalLink, LogOut, Zap } from 'lucide-react';
+import type { Session } from 'next-auth';
+import { signOut } from 'next-auth/react';
+import { useState } from 'react';
+import { normalizeTag } from './save-user-on-mount';
 
 type Props = {
 	user: any
@@ -48,7 +48,7 @@ export function ProfileDetailsClient({ user, lastConfig, authorID }: Props) {
 					</div>
 				</div>
 
-				<div className='divide-y divide-border rounded-xl border border-border bg-bg-secondary'>
+				<div className='divide-y divide-border rounded-lglg border border-border bg-bg-secondary'>
 					<div className='flex items-center justify-between px-4 py-3'>
 						<span className='text-[13px] text-text-tertiary'>Email</span>
 						<span className='text-[13px] text-text-secondary'>{user.email || '—'}</span>

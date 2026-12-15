@@ -33,7 +33,7 @@ function PreviewCard({
 	const downloads = getDownloads(item)
 
 	return (
-		<div className='group relative flex flex-col overflow-hidden rounded-xl border border-border bg-bg-secondary transition-colors duration-[var(--speed-fast)]'>
+		<div className='group relative flex flex-col overflow-hidden rounded-lg border border-border bg-bg-secondary transition-colors duration-[var(--speed-fast)]'>
 			{d.accent && (
 				<div
 					aria-hidden
@@ -45,7 +45,7 @@ function PreviewCard({
 			)}
 			<div className='relative z-10 flex flex-1 flex-col gap-3 p-5'>
 				<div className='flex items-center gap-3'>
-					<div className='size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-bg-elevated'>
+					<div className='size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-bg-elevated'>
 						<img
 							src={d.iconSrc}
 							alt=''
@@ -122,7 +122,7 @@ function DownloadJsonButton({ id, kind }: { id: string; kind: Kind }) {
 			type='button'
 			onClick={handle}
 			disabled={st === 'loading'}
-			className='group inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-[13px] font-medium text-text-secondary transition-all duration-100 hover:border-border-secondary hover:bg-bg-tertiary hover:text-text disabled:pointer-events-none disabled:opacity-40'
+			className='group inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-[13px] font-medium text-text-secondary transition-all duration-100 hover:border-border-secondary hover:bg-bg-tertiary hover:text-text disabled:pointer-events-none disabled:opacity-40'
 		>
 			<span>{st === 'loading' ? 'Downloading…' : st === 'error' ? 'Error' : 'Download JSON'}</span>
 			<Download
@@ -158,7 +158,7 @@ function CopyJsonButton({ id, kind }: { id: string; kind: Kind }) {
 		<button
 			type='button'
 			onClick={handle}
-			className='group inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-[13px] font-medium text-text-secondary transition-all duration-100 hover:border-border-secondary hover:bg-bg-tertiary hover:text-text'
+			className='group inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-[13px] font-medium text-text-secondary transition-all duration-100 hover:border-border-secondary hover:bg-bg-tertiary hover:text-text'
 		>
 			<span>{st === 'copied' ? 'Copied!' : st === 'error' ? 'Error' : 'Copy JSON'}</span>
 			{st === 'copied' ? (
@@ -322,7 +322,7 @@ function DetailSkeleton() {
 		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pt-28 pb-24 sm:px-[var(--homepage-padding-inset)] sm:pt-32'>
 			<div className='mb-5 h-3 w-28 animate-pulse rounded bg-bg-tertiary' />
 			<div className='flex items-start gap-4'>
-				<div className='size-14 shrink-0 animate-pulse rounded-xl bg-bg-tertiary' />
+				<div className='size-14 shrink-0 animate-pulse rounded-lg bg-bg-tertiary' />
 				<div className='flex-1'>
 					<div className='h-8 w-2/3 animate-pulse rounded bg-bg-tertiary' />
 					<div className='mt-2 h-3.5 w-1/3 animate-pulse rounded bg-bg-tertiary' />
@@ -331,8 +331,8 @@ function DetailSkeleton() {
 			<div className='my-8 h-px bg-border' />
 			<div className='grid grid-cols-1 gap-8 lg:grid-cols-[1fr_272px]'>
 				<div className='flex flex-col gap-5'>
-					<div className='h-[140px] animate-pulse rounded-xl bg-bg-tertiary' />
-					<div className='h-32 animate-pulse rounded-xl bg-bg-tertiary' />
+					<div className='h-[140px] animate-pulse rounded-lg bg-bg-tertiary' />
+					<div className='h-32 animate-pulse rounded-lg bg-bg-tertiary' />
 				</div>
 				<div className='flex flex-col gap-3'>
 					{Array.from({ length: 4 }).map((_, i) => (
@@ -513,7 +513,7 @@ export function ItemDetails({ kind, itemId }: Props) {
 			</nav>
 
 			<div className='mt-5 flex items-start gap-4'>
-				<div className='size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-bg-elevated'>
+				<div className='size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-bg-elevated'>
 					<img
 						src={item.authorAvatar || '/logo.png'}
 						alt=''
@@ -566,7 +566,7 @@ export function ItemDetails({ kind, itemId }: Props) {
 							type='button'
 							disabled={openState === 'loading'}
 							onClick={() => void open(item.id)}
-							className='inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#e5e5e6] px-4 text-[13px] font-semibold text-[#09090a] transition-all duration-100 hover:bg-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
+							className='inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e5e5e6] px-4 text-[13px] font-semibold text-[#09090a] transition-all duration-100 hover:bg-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
 						>
 							{openState !== 'loading' && <Zap size={13} className='shrink-0' />}
 							{openLabel}

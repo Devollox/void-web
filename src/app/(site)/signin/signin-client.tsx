@@ -157,7 +157,7 @@ export function SignInPageClient() {
 
 	const right = (
 		<section className={styles.page_section}>
-			<div className='overflow-hidden rounded-xl border border-border bg-bg-secondary'>
+			<div className='rounded-lglg overflow-hidden border border-border bg-bg-secondary'>
 				<div className='flex flex-col gap-4 p-5'>
 					<div className='flex items-center justify-between'>
 						<h3 className='text-[15px] font-semibold text-text-primary'>Sign in</h3>

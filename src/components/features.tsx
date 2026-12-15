@@ -35,22 +35,22 @@ export default function Features() {
 				>
 					<div className='relative flex-1 overflow-hidden p-8'>
 						<div className='grid grid-cols-3 gap-3 pt-4'>
-							<div className='flex aspect-square items-center justify-center rounded-xl border border-border bg-bg-secondary/60 text-text-muted'>
+							<div className='flex aspect-square items-center justify-center rounded-lg border border-border bg-bg-secondary/60 text-text-muted'>
 								<Terminal className='size-4' />
 							</div>
-							<div className='flex aspect-square items-center justify-center rounded-xl border border-border bg-bg-secondary/60 text-text-muted'>
+							<div className='flex aspect-square items-center justify-center rounded-lg border border-border bg-bg-secondary/60 text-text-muted'>
 								<Layers className='size-4' />
 							</div>
-							<div className='flex aspect-square items-center justify-center rounded-xl border border-border bg-bg-secondary/60 text-text-muted'>
+							<div className='flex aspect-square items-center justify-center rounded-lg border border-border bg-bg-secondary/60 text-text-muted'>
 								<Music className='size-4' />
 							</div>
-							<div className='flex aspect-square items-center justify-center rounded-xl border border-border bg-bg-secondary/60 text-text-muted'>
+							<div className='flex aspect-square items-center justify-center rounded-lg border border-border bg-bg-secondary/60 text-text-muted'>
 								<Cpu className='size-4' />
 							</div>
-							<div className='flex aspect-square items-center justify-center rounded-xl border border-border-secondary bg-bg-elevated text-text-primary shadow-[0_0_30px_rgba(255,255,255,0.06)]'>
+							<div className='flex aspect-square items-center justify-center rounded-lg border border-border-secondary bg-bg-elevated text-text-primary shadow-[0_0_30px_rgba(255,255,255,0.06)]'>
 								<Sparkles className='size-5' />
 							</div>
-							<div className='flex aspect-square items-center justify-center rounded-xl border border-border bg-bg-secondary/60 text-text-muted'>
+							<div className='flex aspect-square items-center justify-center rounded-lg border border-border bg-bg-secondary/60 text-text-muted'>
 								<span className='font-mono text-xs'>.js</span>
 							</div>
 						</div>
@@ -75,8 +75,8 @@ export default function Features() {
 				>
 					<div className='relative flex-1 overflow-hidden p-8'>
 						<div className='relative pt-4'>
-							<div className='absolute top-2 right-3 left-3 h-24 rounded-xl border border-border bg-bg-secondary/40' />
-							<div className='relative flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary/80 p-4'>
+							<div className='absolute top-2 right-3 left-3 h-24 rounded-lg border border-border bg-bg-secondary/40' />
+							<div className='relative flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary/80 p-4'>
 								<div className='flex items-center justify-between'>
 									<span className='font-mono text-xs font-medium text-text-primary'>
 										cosmic-profile.json

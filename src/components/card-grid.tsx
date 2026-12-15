@@ -18,9 +18,9 @@ import { ProgressBar } from './ui/progress-bar'
 
 function SkeletonCard() {
 	return (
-		<div className='flex flex-col gap-3 overflow-hidden rounded-xl border border-border bg-bg-secondary p-5'>
+		<div className='flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-bg-secondary p-5'>
 			<div className='flex items-start gap-3'>
-				<div className='size-14 shrink-0 animate-pulse rounded-xl bg-bg-tertiary' />
+				<div className='size-14 shrink-0 animate-pulse rounded-lg bg-bg-tertiary' />
 				<div className='flex flex-1 flex-col gap-2 pt-1'>
 					<div className='h-4 w-2/3 animate-pulse rounded bg-bg-tertiary' />
 					<div className='h-3 w-1/3 animate-pulse rounded bg-bg-tertiary' />
@@ -167,7 +167,7 @@ export function CardGrid({
 				return (
 					<div
 						key={item.id}
-						className='group relative flex flex-col overflow-hidden rounded-xl border border-border bg-bg-secondary transition-colors duration-[var(--speed-fast)] hover:bg-bg-tertiary'
+						className='group relative flex flex-col overflow-hidden rounded-lg border border-border bg-bg-secondary transition-colors duration-[var(--speed-fast)] hover:bg-bg-tertiary'
 					>
 						{accent && (
 							<div
@@ -181,7 +181,7 @@ export function CardGrid({
 
 						<div className='relative z-10 flex min-h-[225px] flex-1 flex-col gap-3 p-5'>
 							<div className='flex items-start gap-3'>
-								<div className='size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-bg-elevated'>
+								<div className='size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-bg-elevated'>
 									<img
 										src={d.iconSrc}
 										alt=''

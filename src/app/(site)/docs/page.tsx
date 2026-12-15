@@ -81,7 +81,7 @@ export default function DocsPage() {
 
 	const right = (
 		<article className='flex flex-col gap-6'>
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[15px] font-semibold text-text-primary'>Overview</h3>
 				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					Void Presence is an advanced Discord Rich Presence manager with customizable button pairs,
@@ -89,12 +89,12 @@ export default function DocsPage() {
 				</p>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='rounded-lglg gap-3lg flex flex-col border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
 					Quick usage
 				</h3>
 
-				<div className='rounded-xl border border-border bg-bg p-4'>
+				<div className='rounded-lglglg border border-border bg-bg p-4'>
 					<div className='mb-3 flex items-center justify-between'>
 						<div className='inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-text-muted'>
 							<span className='size-1.5 rounded-full bg-[var(--color-green)]' />
@@ -302,7 +302,7 @@ export default function DocsPage() {
 				</p>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='rounded-lglg gap-3lg flex flex-col border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
 					How cycles work
 				</h3>
@@ -331,7 +331,7 @@ export default function DocsPage() {
 				</ul>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='rounded-lglg gap-3lg flex flex-col border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
 					Cycles UI demo
 				</h3>
@@ -341,7 +341,7 @@ export default function DocsPage() {
 					cycles-list area.
 				</p>
 
-				<div className='rounded-xl border border-border bg-bg p-4'>
+				<div className='rounded-lglglg border border-border bg-bg p-4'>
 					<div className='mb-3 flex items-center justify-between'>
 						<span className='text-[13px] font-medium text-text-secondary'>Details &amp; State</span>
 						<button className='rounded-lg border border-border bg-bg-tertiary px-3 py-1.5 text-[13px] text-text-secondary transition-colors hover:bg-bg-elevated'>
@@ -418,7 +418,7 @@ export default function DocsPage() {
 				</p>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='rounded-lglg gap-3lg flex flex-col border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
 					Payload &amp; logs
 				</h3>
@@ -428,7 +428,7 @@ export default function DocsPage() {
 					scrollable list of update entries.
 				</p>
 
-				<div className='rounded-xl border border-border bg-bg p-4'>
+				<div className='rounded-lglglg border border-border bg-bg p-4'>
 					<div className='mb-3 text-[11px] font-semibold tracking-wider text-text-muted uppercase'>
 						current payload
 					</div>
@@ -447,7 +447,7 @@ export default function DocsPage() {
 					<div className='mt-3 text-[11px] text-text-muted'>last update: OK · 3 cycles</div>
 				</div>
 
-				<div className='rounded-xl border border-border bg-bg p-4'>
+				<div className='rounded-lglg border border-border bg-bg p-4'>
 					<div className='mb-3 flex items-center justify-between'>
 						<span className='text-[11px] font-semibold tracking-wider text-text-muted uppercase'>
 							logs
@@ -480,7 +480,7 @@ export default function DocsPage() {
 				</div>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='rounded-lglg flex flex-col gap-3 border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
 					Profiles &amp; cloud sync
 				</h3>
@@ -489,7 +489,7 @@ export default function DocsPage() {
 					between different setups.
 				</p>
 
-				<div className='rounded-xl border border-border bg-bg p-4'>
+				<div className='rounded-lg border border-border bg-bg p-4'>
 					<div className='mb-3 flex items-center justify-between'>
 						<span className='text-[13px] font-medium text-text-secondary'>Profiles</span>
 						<span className='text-[11px] text-text-muted'>save / load presets</span>
@@ -555,7 +555,7 @@ export default function DocsPage() {
 				</p>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary p-5'>
 				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
 					Features
 				</h3>

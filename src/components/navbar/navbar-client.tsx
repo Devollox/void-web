@@ -12,7 +12,7 @@ import { ConfigsDropdown } from './configs-dropdown'
 const navLinks = [
 	{ href: '/download', label: 'Download' },
 	{ href: '/docs', label: 'Docs' },
-	{ href: '/schedule', label: 'Schedule' },
+	{ href: '/changelogs', label: 'Changelogs' },
 ]
 
 const rightLinks = [

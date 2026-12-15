@@ -52,13 +52,13 @@ export default function PluginDocsPage() {
 
 	const right = (
 		<article className='flex flex-col gap-6'>
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+			<section className='flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary p-5'>
 				<h3 className='text-\[15px\] font-semibold text-text-primary'>Minimal plugin</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Drop a <code>.js</code> file into the <code>plugins/</code> folder inside your Void
 					Presence userData directory. The app hot-loads it instantly — no restart required.
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin.js
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`// my-plugin.js
 module.exports = {
   id: 'my-plugin',          // unique id
   nameKey: 'My Plugin',     // display name
@@ -90,13 +90,15 @@ module.exports = {
 }`}</pre>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>VoidPlugin — all fields</h3>
+			<section className='flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					VoidPlugin — all fields
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Every plugin must export an object that satisfies the <code>VoidPlugin</code> interface.
 					Below is a complete reference of every property and method.
 				</p>
-				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
+				<table className='text-\[13px\] w-full border-collapse text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Field</th>
@@ -273,14 +275,16 @@ module.exports = {
 				</table>
 			</section>
 
-			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>PluginInfo — what the UI receives</h3>
+			<section className='flex flex-col gap-3 rounded-lg border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					PluginInfo — what the UI receives
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The main process serialises each registered plugin into a <code>PluginInfo</code> object
 					and sends it to the renderer via <code>plugin:list-updated</code>. This is the shape the
 					Plugins page works with — not the full <code>VoidPlugin</code>.
 				</p>
-				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
+				<table className='text-\[13px\] w-full border-collapse text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Field</th>
@@ -379,12 +383,14 @@ module.exports = {
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>PresencePayload fields</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					PresencePayload fields
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Return this object from <code>getPayload()</code>. Return <code>null</code> when the
 					plugin has nothing to show — a lower-priority plugin will take over.
 				</p>
-				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
+				<table className='text-\[13px\] w-full border-collapse text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Field</th>
@@ -454,12 +460,14 @@ module.exports = {
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>PluginContext API</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					PluginContext API
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The <code>ctx</code> object passed to <code>start(ctx)</code> gives you access to app
 					internals:
 				</p>
-				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
+				<table className='text-\[13px\] w-full border-collapse text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Method / Property</th>
@@ -532,7 +540,9 @@ module.exports = {
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Shared config files — readConfig reference</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Shared config files — readConfig reference
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					<code>ctx.readConfig(name)</code> first looks for{' '}
 					<code>plugins-data/{'{pluginId}/{name}'}.json</code>, then falls back to the root userData
@@ -543,7 +553,7 @@ module.exports = {
 					All files live in the Electron <strong>userData</strong> directory (
 					<code>ctx.userDataPath</code>). Below are all shared files you can read:
 				</p>
-				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
+				<table className='text-\[13px\] w-full border-collapse text-text-secondary'>
 					<thead>
 						<tr>
 							<th>name argument</th>
@@ -680,7 +690,7 @@ module.exports = {
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Example — read the user's image cycles and activity type in your plugin:
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`async start(ctx) {
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`async start(ctx) {
   // Read shared image cycles
   const imgCfg = await ctx.readConfig('image-cycles')
   const cycles = imgCfg?.cycles ?? []
@@ -711,7 +721,7 @@ module.exports = {
 					saves to <code>plugins-data/{'{pluginId}/{name}'}.json</code> and never touches shared
 					files. Use it to persist plugin-specific settings like API tokens or user preferences.
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// Save
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`// Save
 await ctx.writeConfig('my-state', { apiToken: 'abc123', lastFetch: Date.now() })
 
 // Read back (reads plugin-private storage first)
@@ -720,12 +730,14 @@ const token = state?.apiToken ?? ''`}</pre>
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Plugin controls</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Plugin controls
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Controls are rendered automatically on the plugin card in the Plugins page. Three types
 					are supported:
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`controls: [
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`controls: [
   // Toggle — wired to an IPC method
   {
     type: 'toggle',
@@ -766,13 +778,15 @@ const token = state?.apiToken ?? ''`}</pre>
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Folder plugin + worker.js</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Folder plugin + worker.js
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					For CPU-intensive tasks, ship a <code>worker.js</code> in the same folder. The app detects
 					it via <code>ctx.pluginDir</code> and runs it in a Worker thread. The worker communicates
 					via <code>parentPort.postMessage</code>.
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin/index.js
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`// my-plugin/index.js
 const { Worker } = require('worker_threads')
 const path = require('path')
 
@@ -809,13 +823,15 @@ setInterval(() => {
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Native npm modules</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Native npm modules
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Add a <code>package.json</code> to your plugin folder. The app runs{' '}
 					<code>npm install</code> automatically. If native <code>.node</code> files are detected,
 					it runs <code>electron-rebuild</code> to recompile them against the correct Electron ABI.
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin/package.json
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`// my-plugin/package.json
 {
   "name": "my-void-plugin",
   "version": "1.0.0",
@@ -830,12 +846,14 @@ setInterval(() => {
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>manifest.json (for publishing)</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					manifest.json (for publishing)
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Add a <code>manifest.json</code> to your folder plugin so the auto-manifest script can
 					pick up your metadata without evaluating your code:
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin/manifest.json
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`// my-plugin/manifest.json
 {
   "id": "my-plugin",
   "title": "My Plugin",
@@ -855,13 +873,15 @@ setInterval(() => {
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>How the active plugin is chosen</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					How the active plugin is chosen
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Every tick the engine picks exactly one plugin to show in Discord. The algorithm runs in
 					two passes over all <strong>enabled</strong> plugins sorted by <code>priority</code>{' '}
 					descending:
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`Pass 1 — exclusive plugins only
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`Pass 1 — exclusive plugins only
   for each plugin (highest priority first):
     if plugin.exclusive && plugin.getPayload() !== null
       → use this payload, stop
@@ -873,7 +893,7 @@ Pass 2 — all plugins
 
 If nothing returned a payload → Discord presence is cleared`}</pre>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>Practical rules:</p>
-				<ul className='flex flex-col gap-1.5 pl-4 list-disc'>
+				<ul className='flex list-disc flex-col gap-1.5 pl-4'>
 					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Set <code>priority</code> higher than the plugin you want to override. Builtin values:
 						<code> default = 0</code>, <code>hardware = 50</code>, <code>smtc = 70</code>. Use{' '}
@@ -895,12 +915,14 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Hot-reload behaviour</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Hot-reload behaviour
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The app watches the <code>plugins/</code> directory with <code>fs.watch</code>. When a
 					file or folder changes:
 				</p>
-				<ul className='flex flex-col gap-1.5 pl-4 list-disc'>
+				<ul className='flex list-disc flex-col gap-1.5 pl-4'>
 					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>File added or changed</strong> — the old instance is stopped and unregistered,
 						the new file is <code>require()</code>d fresh (cache is cleared). If loading succeeds
@@ -926,13 +948,15 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Install deep link</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Install deep link
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Plugins are installed through a server-issued one-time link. When a user clicks{' '}
 					<strong>Install in app</strong> on the Plugins page, the site requests a signed ticket
 					from the server and opens:
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`voidpresence://action?ticket=<one-time-token>`}</pre>
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`voidpresence://action?ticket=<one-time-token>`}</pre>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The app exchanges the ticket with the server, which returns the verified plugin source URL
 					and metadata. The user sees a confirmation prompt before anything is downloaded. Direct{' '}
@@ -952,7 +976,9 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Input controls and storage</h3>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Input controls and storage
+				</h3>
 				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					<code>input</code> controls are the{' '}
 					<strong>only control type that works reliably for external plugins</strong>. When the user
@@ -972,7 +998,7 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 					Values are stored in <code>userData/plugin-{'{pluginId}'}-state.json</code> under the{' '}
 					<code>storageKey</code> you specified. Read it back in your plugin like this:
 				</p>
-				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// In start(ctx) or in your poll function:
+				<pre className='text-\[12px\] overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-text-secondary'>{`// In start(ctx) or in your poll function:
 const fs = require('fs')
 const path = require('path')
 
@@ -996,8 +1022,10 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Limitations and gotchas</h3>
-				<ul className='flex flex-col gap-1.5 pl-4 list-disc'>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Limitations and gotchas
+				</h3>
+				<ul className='flex list-disc flex-col gap-1.5 pl-4'>
 					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>No native modules in single-file plugins.</strong> A bare <code>.js</code> file
 						cannot have a <code>node_modules/</code> next to it — the watcher only processes one
@@ -1063,8 +1091,10 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 			</section>
 
 			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
-				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Publishing your plugin</h3>
-				<ol className='flex flex-col gap-2 pl-4 list-decimal'>
+				<h3 className='text-\[13px\] font-semibold tracking-wider text-text-muted uppercase'>
+					Publishing your plugin
+				</h3>
+				<ol className='flex list-decimal flex-col gap-2 pl-4'>
 					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Add <code>author</code>, <code>description</code>, <code>tags</code> and{' '}
 						<code>preview.slides</code> to your <code>module.exports</code> (or to{' '}

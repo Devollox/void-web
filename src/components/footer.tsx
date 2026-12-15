@@ -20,7 +20,6 @@ const FOOTER_SECTIONS: FooterSection[] = [
 			{ label: 'Download', href: '/download' },
 			{ label: 'Configs', href: '/configs' },
 			{ label: 'Plugins', href: '/plugins', isNew: true },
-			{ label: 'Schedule', href: '/schedule' },
 			{ label: 'Changelogs', href: '/changelogs' },
 		],
 	},
