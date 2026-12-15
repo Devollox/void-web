@@ -1,0 +1,45 @@
+---
+title: Getting started
+description: Install Void Presence, connect Discord and set up your first Rich Presence.
+---
+
+# Getting started
+
+Void Presence is an Electron-based Discord Rich Presence manager built around a **plugin architecture**. Each feature is a plugin — you can install external plugins from the community or write your own in plain JavaScript.
+
+## Install
+
+1. Download the latest release from the [Download page](/download).
+2. Extract and run `Void Presence.exe`.
+3. The app opens in the system tray. Click the tray icon to show the main window.
+
+## Connect to Discord
+
+1. Open **Discord desktop** and keep it running.
+2. The status chip at the top of the main card switches from `Waiting for Discord` to `Connected` once the RPC connection is ready.
+
+> **Initial delay** — On first launch Discord presence may appear after ~25 seconds. This is normal.
+
+## Create a Discord application
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Click **New Application**, give it a name and upload an **App Icon** — this icon appears as your activity avatar in Discord voice and text channels.
+3. Copy the **APPLICATION ID**.
+
+## Configure Void Presence
+
+1. Paste the APPLICATION ID into the `CLIENT ID` field at the top of the main card, then click `save`.
+2. Set `update(sec)` — how often Void Presence moves to the next entry in your cycles (30 seconds is a safe default).
+3. Add entries in the **Details & State** block.
+4. Add image keys in the **images** block.
+5. Optionally add button pairs in the **button pairs** block.
+6. Click **Save and Restart Presence**.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+,` | Show / hide window |
+| `Ctrl+R` | Restart Rich Presence |
+| `Ctrl+Q` | Quit |
+| `Ctrl+U` | Check for updates |

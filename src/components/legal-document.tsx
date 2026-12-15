@@ -17,7 +17,7 @@ export default function LegalDocument({
 	sections,
 }: LegalDocumentProps) {
 	return (
-		<article className='mx-auto flex w-full max-w-[var(--homepage-max-width)] flex-col gap-12 pt-28 pb-16 sm:pt-32'>
+		<article className='mx-auto flex w-full max-w-[var(--homepage-max-width)] flex-col pt-28 pb-16 sm:pt-32'>
 			<header className='flex flex-col gap-4 px-5 pb-8 sm:px-[var(--homepage-padding-inset)]'>
 				<p className='font-mono text-xs tracking-wider text-text-tertiary uppercase'>
 					Last updated · {updatedAt}
