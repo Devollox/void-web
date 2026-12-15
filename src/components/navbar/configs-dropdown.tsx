@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '@lib/cn'
-import { ArrowRight, SquareUserRound, Blocks, Pen } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Blocks, Pen, SquareUserRound } from 'lucide-react'
+import { useRef, useState } from 'react'
 
 const items = [
 	{

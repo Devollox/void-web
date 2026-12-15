@@ -5,8 +5,10 @@ import { useEffect, useRef } from 'react'
 
 export function normalizeTag(tag?: string): string | null {
 	if (!tag) return null
+
 	const digitsOnly = tag.replace(/\D/g, '')
 	const head = digitsOnly.slice(0, 4)
+
 	return head.padStart(4, '0')
 }
 
@@ -17,7 +19,9 @@ export function SaveUserOnMount() {
 
 	useEffect(() => {
 		if (status !== 'authenticated') return
+
 		if (!user?.id) return
+
 		if (sentRef.current) return
 
 		sentRef.current = true

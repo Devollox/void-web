@@ -1,7 +1,6 @@
 'use client'
 
-import { PresenceGrid } from '@/components/activity-grid/presence'
-import { StatusesGrid } from '@/components/activity-grid/statuses'
+import { PresenceGrid, StatusesGrid } from '@/components/card-grid'
 import type { BasicConfig, Config, Status } from '@/services/firebase'
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -17,7 +16,9 @@ type Props = {
 
 export function filterConfigs<T extends BasicConfig>(configs: T[], searchTerm: string): T[] {
 	const term = searchTerm.toLowerCase()
+
 	if (!term) return configs
+
 	return configs.filter(
 		config =>
 			config.title.toLowerCase().includes(term) ||

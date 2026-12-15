@@ -1,13 +1,8 @@
-import Footer from '@components/footer'
 import Page from '@/components/page'
-import PageHeader from '@components/page-header'
-import { PanelLayout } from '@components/panel-layout'
+import Footer from '@components/footer'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
-import {
-	default as downloadStyles,
-	default as styles,
-} from './(site)/download/download.module.scss'
+import { default as downloadStyles } from './(site)/download/download.module.scss'
 
 export const metadata: Metadata = {
 	title: 'Page not found',
@@ -113,12 +108,6 @@ export default async function NotFound() {
 
 	return (
 		<Page>
-			<PageHeader
-				title='Page not found'
-				subtitle='The page you requested does not exist or is no longer available.'
-			/>
-
-			<PanelLayout left={left} right={rightNotFound} className={styles.not_found_panel} />
 			<Footer />
 		</Page>
 	)

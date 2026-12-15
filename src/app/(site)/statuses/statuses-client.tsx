@@ -1,12 +1,11 @@
 'use client'
 
-import { StatusesGrid } from '@/components/activity-grid/statuses'
+import { StatusesGrid } from '@/components/card-grid'
+import { SearchBar } from '@/components/ui/search-bar'
 import type { Status } from '@/services/firebase'
 import { db } from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
-import { Search, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import styles from './statuses.module.scss'
 
 export type Props = {
 	initialStatuses: Status[]
@@ -17,7 +16,9 @@ export type Props = {
 
 export function filterStatuses(statuses: Status[], searchTerm: string) {
 	const term = searchTerm.toLowerCase()
+
 	if (!term) return statuses
+
 	return statuses.filter(
 		status =>
 			status.title.toLowerCase().includes(term) ||
@@ -32,6 +33,7 @@ export function sortStatuses(statuses: Status[]) {
 			typeof a.downloads === 'number' ? a.downloads : parseInt(String(a.downloads ?? '0')) || 0
 		const bDownloads =
 			typeof b.downloads === 'number' ? b.downloads : parseInt(String(b.downloads ?? '0')) || 0
+
 		return bDownloads - aDownloads
 	})
 }
@@ -59,14 +61,6 @@ export function StatusClient({
 		statusesRef.current = statuses
 	}, [statuses])
 
-	const handleSearchChange = useCallback((value: string) => {
-		setSearchTerm(value)
-	}, [])
-
-	const handleClearSearch = useCallback(() => {
-		setSearchTerm('')
-	}, [])
-
 	const setTopStatuses = useCallback(
 		(items: Status[], totalFromServer: number) => {
 			setStatuses(items)
@@ -80,13 +74,17 @@ export function StatusClient({
 		(items: Status[], totalFromServer?: number) => {
 			setStatuses(prev => {
 				const byId = new Map(prev.map(s => [s.id, s]))
+
 				for (const item of items) {
 					byId.set(item.id, item)
 				}
+
 				const merged = Array.from(byId.values())
+
 				if (typeof totalFromServer === 'number') {
 					setHasMore(merged.length < totalFromServer && items.length > 0 && items.length >= limit)
 				}
+
 				return merged
 			})
 		},
@@ -95,6 +93,7 @@ export function StatusClient({
 
 	const loadMore = useCallback(async () => {
 		if (!hasMore || isFetchingRef.current) return
+
 		isFetchingRef.current = true
 		setLoadingMore(true)
 
@@ -122,28 +121,33 @@ export function StatusClient({
 
 			if (!data.items || data.items.length === 0) {
 				setHasMore(false)
+
 				return
 			}
 
 			mergeStatuses(data.items, data.total)
 			setOffset(prev => prev + data.items.length)
+
 			if (data.items.length < limit) {
 				setHasMore(false)
 			}
 		} finally {
 			setLoadingMore(false)
 			isFetchingRef.current = false
+
 			if (loadingFirst) setLoadingFirst(false)
 		}
 	}, [offset, limit, hasMore, loadingFirst, mergeStatuses])
 
 	useEffect(() => {
 		if (!sentinelRef.current) return
+
 		const elem = sentinelRef.current
 
 		const observer = new IntersectionObserver(
 			entries => {
 				const entry = entries[0]
+
 				if (entry?.isIntersecting) {
 					loadMore()
 				}
@@ -167,17 +171,22 @@ export function StatusClient({
 
 		const refetchStatusById = async (statusId: string) => {
 			const now = Date.now()
+
 			if (now - lastFetchTsRef.current < 250) {
 				return
 			}
+
 			lastFetchTsRef.current = now
 
 			try {
 				const res = await fetch(`/api/v1/configs/${statusId}?kind=status`, {
 					method: 'GET',
 				})
+
 				if (!res.ok) return
+
 				const next = (await res.json()) as Status
+
 				if (cancelled) return
 
 				setStatuses(prev =>
@@ -197,9 +206,11 @@ export function StatusClient({
 
 		const refetchTopStatuses = async () => {
 			const now = Date.now()
+
 			if (now - lastFetchTsRef.current < 250) {
 				return
 			}
+
 			lastFetchTsRef.current = now
 
 			try {
@@ -212,21 +223,27 @@ export function StatusClient({
 						limit,
 					}),
 				})
+
 				if (!res.ok) return
+
 				const data = (await res.json()) as {
 					items: Status[]
 					total: number
 					offset: number
 					limit: number
 				}
+
 				if (cancelled) return
+
 				if (!data.items || data.items.length === 0) return
 
 				setTopStatuses(data.items, data.total)
 				setOffset(data.items.length)
+
 				if (data.items.length < limit) {
 					setHasMore(false)
 				}
+
 				setLoadingFirst(false)
 			} catch {}
 		}
@@ -243,6 +260,7 @@ export function StatusClient({
 			} | null
 
 			if (!val) return
+
 			const now = Date.now()
 
 			const configsPing = val.configs
@@ -282,20 +300,25 @@ export function StatusClient({
 
 			if (isStatusDownload && configId) {
 				refetchStatusById(configId)
+
 				return
 			}
 
 			if (isStatusCreated) {
 				refetchTopStatuses()
+
 				return
 			}
 
 			if (isStatusDeleted && configId) {
 				if (!belongsToList) {
 					refetchTopStatuses()
+
 					return
 				}
+
 				setStatuses(prev => prev.filter(s => s.id !== configId))
+
 				return
 			}
 		})
@@ -313,39 +336,20 @@ export function StatusClient({
 	const sortedStatuses = useMemo(() => sortStatuses(filteredStatuses), [filteredStatuses])
 
 	return (
-		<>
-			<div className={styles.themes_left_side}>
-				<form className={styles.search_container} onSubmit={e => e.preventDefault()}>
-					<Search className={styles.search_icon} />
-					<input
-						className={styles.search}
-						type='text'
-						placeholder='Search by title, author or description...'
-						name='q'
-						value={searchTerm}
-						onChange={e => handleSearchChange(e.target.value)}
-					/>
-					{searchTerm && (
-						<button type='button' className={styles.search_clear_btn} onClick={handleClearSearch}>
-							<X size={16} />
-						</button>
-					)}
-				</form>
-
-				<div className={styles.stats_summary}>
-					<span>{sortedStatuses.length} statuses found</span>
-				</div>
-			</div>
-
-			<div className={styles.themes_right_side}>
-				<StatusesGrid
-					configs={sortedStatuses}
-					loading={loadingFirst && !statuses.length}
-					hasMore={hasMore}
-					loadingMore={loadingMore}
-				/>
-				<div ref={sentinelRef} className={styles.infinite_scroll_sentinel} />
-			</div>
-		</>
+		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
+			<SearchBar
+				value={searchTerm}
+				onChange={setSearchTerm}
+				placeholder='Search statuses…'
+				count={sortedStatuses.length}
+			/>
+			<StatusesGrid
+				configs={sortedStatuses}
+				loading={loadingFirst && !statuses.length}
+				hasMore={hasMore}
+				loadingMore={loadingMore}
+			/>
+			<div ref={sentinelRef} className='h-px' />
+		</div>
 	)
 }

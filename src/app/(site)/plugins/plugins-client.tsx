@@ -1,12 +1,11 @@
 ﻿'use client'
 
+import { PluginsGrid } from '@/components/card-grid'
+import { SearchBar } from '@/components/ui/search-bar'
 import type { Plugin } from '@/services/firebase'
 import { db } from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
-import { Search, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { PluginsGrid } from '../../../components/activity-grid/plugins'
-import styles from './plugins.module.scss'
+import { useEffect, useMemo, useState } from 'react'
 
 type Props = {
 	initialPlugins: Plugin[]
@@ -22,8 +21,6 @@ export function PluginsClient({ initialPlugins }: Props) {
 	const [plugins, setPlugins] = useState<Plugin[]>(initialPlugins)
 	const [searchTerm, setSearchTerm] = useState('')
 
-	const handleClear = useCallback(() => setSearchTerm(''), [])
-
 	useEffect(() => {
 		let cancelled = false
 
@@ -32,6 +29,7 @@ export function PluginsClient({ initialPlugins }: Props) {
 			if (cancelled) return
 
 			const val = snapshot.val() as ActivitySnapshot
+
 			if (!val) return
 
 			const now = Date.now()
@@ -48,6 +46,7 @@ export function PluginsClient({ initialPlugins }: Props) {
 			}
 
 			const pingId = downloadsPing.configId
+
 			if (!pingId) return
 
 			setPlugins(prev =>
@@ -73,8 +72,11 @@ export function PluginsClient({ initialPlugins }: Props) {
 
 	const filtered = useMemo(() => {
 		const base = plugins
+
 		if (!searchTerm) return base
+
 		const t = searchTerm.toLowerCase()
+
 		return base.filter(
 			p =>
 				p.title.toLowerCase().includes(t) ||
@@ -85,30 +87,14 @@ export function PluginsClient({ initialPlugins }: Props) {
 	}, [plugins, searchTerm])
 
 	return (
-		<>
-			<div className={styles.themes_left_side}>
-				<form className={styles.search_container} onSubmit={e => e.preventDefault()}>
-					<Search className={styles.search_icon} />
-					<input
-						className={styles.search}
-						type='text'
-						placeholder='Search plugins...'
-						value={searchTerm}
-						onChange={e => setSearchTerm(e.target.value)}
-					/>
-					{searchTerm && (
-						<button type='button' className={styles.search_clear_btn} onClick={handleClear}>
-							<X size={16} />
-						</button>
-					)}
-				</form>
-				<div className={styles.stats_summary}>
-					<span>{filtered.length} plugins found</span>
-				</div>
-			</div>
-			<div className={styles.themes_right_side}>
-				<PluginsGrid plugins={filtered} />
-			</div>
-		</>
+		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
+			<SearchBar
+				value={searchTerm}
+				onChange={setSearchTerm}
+				placeholder='Search plugins…'
+				count={filtered.length}
+			/>
+			<PluginsGrid plugins={filtered} />
+		</div>
 	)
 }

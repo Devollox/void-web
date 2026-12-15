@@ -2,8 +2,8 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { ProgressBar } from '../progress-bar'
 import styles from '../rpc-preview/rpc-preview.module.scss'
+import { ProgressBar } from '../ui/progress-bar'
 
 type StatusCycle = { text?: string; state?: string }
 
@@ -41,7 +41,9 @@ const StatusUser = ({
 
 	useEffect(() => {
 		const nextSrc = avatarSrc || FALLBACK_AVATAR
+
 		if (prevSrcRef.current === nextSrc) return
+
 		prevSrcRef.current = nextSrc
 		setImgSrc(nextSrc)
 	}, [avatarSrc])

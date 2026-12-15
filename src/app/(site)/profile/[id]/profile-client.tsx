@@ -1,8 +1,7 @@
 'use client'
 
-import { PresenceGrid } from '@/components/activity-grid/presence'
-import { StatusesGrid } from '@/components/activity-grid/statuses'
-import { type AuthorConfigsResponse, db, type Config, type Status } from '@/services/firebase'
+import { PresenceGrid, StatusesGrid } from '@/components/card-grid'
+import { db, type AuthorConfigsResponse, type Config, type Status } from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
 import { Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -22,13 +21,16 @@ function sortConfigs(configs: Config[]) {
 			typeof a.downloads === 'number' ? a.downloads : parseInt(String(a.downloads ?? '0')) || 0
 		const bDownloads =
 			typeof b.downloads === 'number' ? b.downloads : parseInt(String(b.downloads ?? '0')) || 0
+
 		return bDownloads - aDownloads
 	})
 }
 
 function filterStatuses(statuses: Status[], searchTerm: string) {
 	const term = searchTerm.toLowerCase()
+
 	if (!term) return statuses
+
 	return statuses.filter(
 		status =>
 			status.title.toLowerCase().includes(term) ||
@@ -43,6 +45,7 @@ function sortStatuses(statuses: Status[]) {
 			typeof a.downloads === 'number' ? a.downloads : parseInt(String(a.downloads ?? '0')) || 0
 		const bDownloads =
 			typeof b.downloads === 'number' ? b.downloads : parseInt(String(b.downloads ?? '0')) || 0
+
 		return bDownloads - aDownloads
 	})
 }
@@ -70,9 +73,11 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 			type?: 'presence_download' | 'status_download'
 		) => {
 			const now = Date.now()
+
 			if (now - lastFetchTsRef.current < 250) {
 				return
 			}
+
 			lastFetchTsRef.current = now
 
 			try {
@@ -80,6 +85,7 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 					username,
 					tag: profileTag,
 				})
+
 				if (configId) {
 					params.set('configId', configId)
 				}
@@ -89,31 +95,42 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 					cache: 'no-store',
 					headers: { 'Content-Type': 'application/json' },
 				})
+
 				if (!res.ok) return
+
 				const next = (await res.json()) as AuthorConfigsResponse
+
 				if (cancelled) return
 
 				if (configId && type === 'presence_download') {
 					const nextPresence = next.presenceConfigs || []
+
 					if (nextPresence.length === 0) {
 						return
 					}
+
 					setLiveConfigs(prev => {
 						const without = prev.filter(c => c.id !== configId)
+
 						return [...without, ...nextPresence]
 					})
+
 					return
 				}
 
 				if (configId && type === 'status_download') {
 					const nextStatuses = next.statusConfigs || []
+
 					if (nextStatuses.length === 0) {
 						return
 					}
+
 					setLiveStatuses(prev => {
 						const without = prev.filter(s => s.id !== configId)
+
 						return [...without, ...nextStatuses]
 					})
+
 					return
 				}
 
@@ -139,6 +156,7 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 			} | null
 
 			if (!val) return
+
 			const now = Date.now()
 
 			const configsPing = val.configs

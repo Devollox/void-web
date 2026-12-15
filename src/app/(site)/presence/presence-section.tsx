@@ -1,9 +1,8 @@
 import { type Config } from '@/services/firebase'
 import Footer from '@components/footer'
 import Page from '@/components/page'
-import PageHeader from '@components/page-header'
+import { PageHero } from '@/components/ui/page-hero'
 import { ConfigsClient } from './presence-client'
-import styles from './presence.module.scss'
 
 type Props = {
 	initialSearchTerm: string
@@ -12,30 +11,19 @@ type Props = {
 	initialLimit: number
 }
 
-export function ConfigsSection({
-	initialSearchTerm,
-	initialConfigs,
-	initialTotal,
-	initialLimit,
-}: Props) {
+export function ConfigsSection({ initialSearchTerm, initialConfigs, initialTotal, initialLimit }: Props) {
 	return (
 		<Page>
-			<PageHeader
-				title='Pick a Presence!'
-				subtitle='Browse community Discord Rich Presence profiles'
+			<PageHero
+				title='Community Presences'
+				description='Browse and import ready-made Discord Rich Presence profiles shared by the community.'
 			/>
-
-			<section className={styles.section_themes_panel}>
-				<div className={styles.themes_panel}>
-					<ConfigsClient
-						initialConfigs={initialConfigs}
-						initialSearchTerm={initialSearchTerm}
-						initialTotal={initialTotal}
-						initialLimit={initialLimit}
-					/>
-				</div>
-			</section>
-
+			<ConfigsClient
+				initialConfigs={initialConfigs}
+				initialSearchTerm={initialSearchTerm}
+				initialTotal={initialTotal}
+				initialLimit={initialLimit}
+			/>
 			<Footer />
 		</Page>
 	)

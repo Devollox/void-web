@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import { ArrowRight, Cpu, Layers, Music, Sparkles, Terminal } from 'lucide-react'
+import Link from 'next/link'
 
 function IllustrationFadeMask() {
 	return (

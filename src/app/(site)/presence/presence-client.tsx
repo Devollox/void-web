@@ -1,12 +1,11 @@
 'use client'
 
-import { PresenceGrid } from '@/components/activity-grid/presence'
+import { PresenceGrid } from '@/components/card-grid'
+import { SearchBar } from '@/components/ui/search-bar'
 import { type Config, db } from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
-import { Search, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { filterConfigs } from '../profile/profile-configs-client'
-import styles from './presence.module.scss'
 
 export type Props = {
 	initialConfigs: Config[]
@@ -17,11 +16,12 @@ export type Props = {
 
 export function sortConfigs(configs: Config[]) {
 	return [...configs].sort((a, b) => {
-		const aDownloads =
+		const aD =
 			typeof a.downloads === 'number' ? a.downloads : parseInt(String(a.downloads ?? '0')) || 0
-		const bDownloads =
+		const bD =
 			typeof b.downloads === 'number' ? b.downloads : parseInt(String(b.downloads ?? '0')) || 0
-		return bDownloads - aDownloads
+
+		return bD - aD
 	})
 }
 
@@ -48,33 +48,26 @@ export function ConfigsClient({
 		configsRef.current = configs
 	}, [configs])
 
-	const handleSearchChange = useCallback((value: string) => {
-		setSearchTerm(value)
-	}, [])
-
-	const handleClearSearch = useCallback(() => {
-		setSearchTerm('')
-	}, [])
-
 	const setTopConfigs = useCallback(
-		(items: Config[], totalFromServer: number) => {
+		(items: Config[], total: number) => {
 			setConfigs(items)
-			setHasMore(items.length < totalFromServer && items.length > 0 && items.length >= limit)
+			setHasMore(items.length < total && items.length > 0 && items.length >= limit)
 		},
 		[limit]
 	)
 
 	const mergeConfigs = useCallback(
-		(items: Config[], totalFromServer?: number) => {
+		(items: Config[], total?: number) => {
 			setConfigs(prev => {
-				const byId = new Map(prev.map(c => [c.id, c]))
-				for (const item of items) {
-					byId.set(item.id, item)
-				}
-				const merged = Array.from(byId.values())
-				if (typeof totalFromServer === 'number') {
-					setHasMore(merged.length < totalFromServer && items.length > 0 && items.length >= limit)
-				}
+				const map = new Map(prev.map(c => [c.id, c]))
+
+				for (const item of items) map.set(item.id, item)
+
+				const merged = Array.from(map.values())
+
+				if (typeof total === 'number')
+					setHasMore(merged.length < total && items.length > 0 && items.length >= limit)
+
 				return merged
 			})
 		},
@@ -83,6 +76,7 @@ export function ConfigsClient({
 
 	const loadMore = useCallback(async () => {
 		if (!hasMore || isFetchingRef.current) return
+
 		isFetchingRef.current = true
 		setLoadingMore(true)
 
@@ -90,16 +84,10 @@ export function ConfigsClient({
 			const res = await fetch('/api/v1/configs', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					kind: 'presence',
-					offset,
-					limit,
-				}),
+				body: JSON.stringify({ kind: 'presence', offset, limit }),
 			})
 
-			if (!res.ok) {
-				return
-			}
+			if (!res.ok) return
 
 			const data = (await res.json()) as {
 				items: Config[]
@@ -108,69 +96,61 @@ export function ConfigsClient({
 				limit: number
 			}
 
-			if (!data.items || data.items.length === 0) {
+			if (!data.items?.length) {
 				setHasMore(false)
+
 				return
 			}
 
 			mergeConfigs(data.items, data.total)
-			setOffset(prev => prev + data.items.length)
-			if (data.items.length < limit) {
-				setHasMore(false)
-			}
+			setOffset(p => p + data.items.length)
+
+			if (data.items.length < limit) setHasMore(false)
 		} finally {
 			setLoadingMore(false)
 			isFetchingRef.current = false
+
 			if (loadingFirst) setLoadingFirst(false)
 		}
 	}, [offset, limit, hasMore, loadingFirst, mergeConfigs])
 
 	useEffect(() => {
-		if (!sentinelRef.current) return
-		const elem = sentinelRef.current
+		const el = sentinelRef.current
 
-		const observer = new IntersectionObserver(
-			entries => {
-				const entry = entries[0]
-				if (entry?.isIntersecting) {
-					loadMore()
-				}
+		if (!el) return
+
+		const obs = new IntersectionObserver(
+			e => {
+				if (e[0]?.isIntersecting) loadMore()
 			},
-			{
-				root: null,
-				rootMargin: '0px 0px 50% 0px',
-				threshold: 0,
-			}
+			{ rootMargin: '0px 0px 50% 0px', threshold: 0 }
 		)
 
-		observer.observe(elem)
+		obs.observe(el)
 
-		return () => {
-			observer.disconnect()
-		}
+		return () => obs.disconnect()
 	}, [loadMore])
 
 	useEffect(() => {
 		let cancelled = false
 
-		const refetchConfigById = async (configId: string) => {
+		const refetchById = async (id: string) => {
 			const now = Date.now()
-			if (now - lastFetchTsRef.current < 250) {
-				return
-			}
+
+			if (now - lastFetchTsRef.current < 250) return
+
 			lastFetchTsRef.current = now
 
 			try {
-				const res = await fetch(`/api/v1/configs/${configId}?kind=presence`, {
-					method: 'GET',
-				})
-				if (!res.ok) return
+				const res = await fetch(`/api/v1/configs/${id}?kind=presence`)
+
+				if (!res.ok || cancelled) return
+
 				const next = (await res.json()) as Config
-				if (cancelled) return
 
 				setConfigs(prev =>
 					prev.map(c =>
-						c.id === configId
+						c.id === id
 							? {
 									...c,
 									downloads: next.downloads,
@@ -183,108 +163,77 @@ export function ConfigsClient({
 			} catch {}
 		}
 
-		const refetchTopPresence = async () => {
+		const refetchTop = async () => {
 			const now = Date.now()
-			if (now - lastFetchTsRef.current < 250) {
-				return
-			}
+
+			if (now - lastFetchTsRef.current < 250) return
+
 			lastFetchTsRef.current = now
 
 			try {
 				const res = await fetch('/api/v1/configs', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						kind: 'presence',
-						offset: 0,
-						limit,
-					}),
+					body: JSON.stringify({ kind: 'presence', offset: 0, limit }),
 				})
-				if (!res.ok) return
+
+				if (!res.ok || cancelled) return
+
 				const data = (await res.json()) as {
 					items: Config[]
 					total: number
 					offset: number
 					limit: number
 				}
-				if (cancelled) return
-				if (!data.items || data.items.length === 0) return
+
+				if (!data.items?.length) return
 
 				setTopConfigs(data.items, data.total)
 				setOffset(data.items.length)
-				if (data.items.length < limit) {
-					setHasMore(false)
-				}
+
+				if (data.items.length < limit) setHasMore(false)
+
 				setLoadingFirst(false)
 			} catch {}
 		}
 
-		const activityRef = ref(db, 'activity')
-
-		const unsubscribe = onValue(activityRef, snapshot => {
+		const unsubscribe = onValue(ref(db, 'activity'), snapshot => {
 			if (cancelled) return
 
 			const val = snapshot.val() as {
 				configs?: { ts: number; kind: string; configId: string; type: string }
-				downloads?: { ts: number; kind: string; configId: string; downloads: number }
-				profiles?: { ts: number; kind: string; configId?: string }
+				downloads?: { ts: number; kind: string; configId: string }
 			} | null
 
 			if (!val) return
+
 			const now = Date.now()
+			const fresh = (ts?: number) => typeof ts === 'number' && now - ts <= 10000
+			const cp = val.configs
+			const dp = val.downloads
+			const id = dp?.configId || cp?.configId
+			const inList = !!id && configsRef.current.some(c => c.id === id)
 
-			const configsPing = val.configs
-			const downloadsPing = val.downloads
+			if (dp && fresh(dp.ts) && dp.kind === 'presence_download' && id && inList) {
+				refetchById(id)
 
-			const isFresh = (ts?: number) => typeof ts === 'number' && now - ts <= 10000
-
-			const configId = downloadsPing?.configId || configsPing?.configId || undefined
-			const configsKind = configsPing?.kind
-			const configsType = configsPing?.type
-			const downloadsKind = downloadsPing?.kind
-
-			const belongsToList = !!configId && configsRef.current.some(c => c.id === configId)
-
-			const isPresenceCreated =
-				configsPing &&
-				isFresh(configsPing.ts) &&
-				configsKind === 'created' &&
-				configsType === 'presence'
-
-			const isPresenceDeleted =
-				configsPing &&
-				isFresh(configsPing.ts) &&
-				configsKind === 'deleted' &&
-				configsType === 'presence'
-
-			const isPresenceDownload =
-				downloadsPing &&
-				isFresh(downloadsPing.ts) &&
-				downloadsKind === 'presence_download' &&
-				!!configId &&
-				belongsToList
-
-			if (!isPresenceCreated && !isPresenceDeleted && !isPresenceDownload) {
 				return
 			}
 
-			if (isPresenceDownload && configId) {
-				refetchConfigById(configId)
+			if (cp && fresh(cp.ts) && cp.kind === 'created' && cp.type === 'presence') {
+				refetchTop()
+
 				return
 			}
 
-			if (isPresenceCreated) {
-				refetchTopPresence()
-				return
-			}
+			if (cp && fresh(cp.ts) && cp.kind === 'deleted' && cp.type === 'presence' && id) {
+				if (!inList) {
+					refetchTop()
 
-			if (isPresenceDeleted && configId) {
-				if (!belongsToList) {
-					refetchTopPresence()
 					return
 				}
-				setConfigs(prev => prev.filter(c => c.id !== configId))
-				return
+
+				setConfigs(prev => prev.filter(c => c.id !== id))
 			}
 		})
 
@@ -294,43 +243,26 @@ export function ConfigsClient({
 		}
 	}, [limit, mergeConfigs, setTopConfigs])
 
-	const filteredConfigs = useMemo(() => filterConfigs(configs, searchTerm), [configs, searchTerm])
-	const sortedConfigs = useMemo(() => sortConfigs(filteredConfigs), [filteredConfigs])
+	const filtered = useMemo(() => filterConfigs(configs, searchTerm), [configs, searchTerm])
+	const sorted = useMemo(() => sortConfigs(filtered), [filtered])
 
 	return (
-		<>
-			<div className={styles.themes_left_side}>
-				<form className={styles.search_container} onSubmit={e => e.preventDefault()}>
-					<Search className={styles.search_icon} />
-					<input
-						className={styles.search}
-						type='text'
-						placeholder='Search by title, author or description...'
-						name='q'
-						value={searchTerm}
-						onChange={e => handleSearchChange(e.target.value)}
-					/>
-					{searchTerm && (
-						<button type='button' className={styles.search_clear_btn} onClick={handleClearSearch}>
-							<X size={16} />
-						</button>
-					)}
-				</form>
+		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
+			<SearchBar
+				value={searchTerm}
+				onChange={setSearchTerm}
+				placeholder='Search presences…'
+				count={sorted.length}
+			/>
 
-				<div className={styles.stats_summary}>
-					<span>{sortedConfigs.length} presence found</span>
-				</div>
-			</div>
+			<PresenceGrid
+				configs={sorted}
+				loading={loadingFirst && !configs.length}
+				hasMore={hasMore}
+				loadingMore={loadingMore}
+			/>
 
-			<div className={styles.themes_right_side}>
-				<PresenceGrid
-					configs={sortedConfigs}
-					loading={loadingFirst && !configs.length}
-					hasMore={hasMore}
-					loadingMore={loadingMore}
-				/>
-				<div ref={sentinelRef} className={styles.infinite_scroll_sentinel} />
-			</div>
-		</>
+			<div ref={sentinelRef} className='h-px' />
+		</div>
 	)
 }
