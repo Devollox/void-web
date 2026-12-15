@@ -1,7 +1,6 @@
-import type { Metadata } from 'next'
-import Page from '@/components/page'
-import Footer from '@/components/footer'
 import LegalDocument, { type LegalSection } from '@/components/legal-document'
+import Page from '@/components/page'
+import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
 	title: 'Terms of Service — Void Presence',
@@ -55,7 +54,6 @@ export default function TermsPage() {
 				description='Please read these terms carefully before using the Void Presence desktop application, plugin ecosystem, or cloud services.'
 				sections={TERMS_SECTIONS}
 			/>
-			<Footer />
 		</Page>
 	)
 }

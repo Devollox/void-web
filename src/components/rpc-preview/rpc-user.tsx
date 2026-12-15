@@ -35,6 +35,7 @@ interface RpcPreviewProps {
 	config?: Partial<ConfigData>
 	avatarSrc?: string
 	profileHref?: string
+	hideButtons?: boolean
 }
 
 const FALLBACK = '/logo.png'
@@ -79,6 +80,7 @@ export default function RpcPreview({
 	currentButtons,
 	currentIndex = 0,
 	config,
+	hideButtons = false,
 }: RpcPreviewProps) {
 	const cycles = config?.cycles ?? []
 	const maxLen = Math.max(
@@ -122,7 +124,7 @@ export default function RpcPreview({
 				</div>
 			</div>
 
-			{buttons.length > 0 && (
+			{buttons.length > 0 && !hideButtons && (
 				<div className='flex flex-col gap-1.5'>
 					{buttons.map((btn, i) => (
 						<a

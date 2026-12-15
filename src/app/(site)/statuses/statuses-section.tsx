@@ -1,7 +1,6 @@
-import type { Status } from '@/services/firebase'
-import Footer from '@components/footer'
 import Page from '@/components/page'
 import { PageHero } from '@/components/ui/page-hero'
+import type { Status } from '@/services/firebase'
 import { StatusClient } from './statuses-client'
 
 type Props = {
@@ -11,7 +10,12 @@ type Props = {
 	initialLimit: number
 }
 
-export function StatusSection({ initialSearchTerm, initialStatuses, initialTotal, initialLimit }: Props) {
+export function StatusSection({
+	initialSearchTerm,
+	initialStatuses,
+	initialTotal,
+	initialLimit,
+}: Props) {
 	return (
 		<Page>
 			<PageHero
@@ -24,7 +28,6 @@ export function StatusSection({ initialSearchTerm, initialStatuses, initialTotal
 				initialTotal={initialTotal}
 				initialLimit={initialLimit}
 			/>
-			<Footer />
 		</Page>
 	)
 }

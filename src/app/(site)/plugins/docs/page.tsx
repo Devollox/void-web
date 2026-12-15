@@ -1,10 +1,8 @@
-import Footer from '@/components/footer'
 import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
 import { InfoBox } from '@components/status-info/info-box'
 import type { Metadata } from 'next'
-import styles from '../../docs/docs.module.scss'
 
 export const metadata: Metadata = {
 	title: 'Plugin Development',
@@ -53,14 +51,14 @@ export default function PluginDocsPage() {
 	)
 
 	const right = (
-		<article className={styles.docs_content}>
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_title}>Minimal plugin</h3>
-				<p className={styles.docs_text}>
+		<article className='flex flex-col gap-6'>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[15px\] font-semibold text-text-primary'>Minimal plugin</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Drop a <code>.js</code> file into the <code>plugins/</code> folder inside your Void
 					Presence userData directory. The app hot-loads it instantly — no restart required.
 				</p>
-				<pre className={styles.docs_code}>{`// my-plugin.js
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin.js
 module.exports = {
   id: 'my-plugin',          // unique id
   nameKey: 'My Plugin',     // display name
@@ -92,13 +90,13 @@ module.exports = {
 }`}</pre>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>VoidPlugin — all fields</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>VoidPlugin — all fields</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Every plugin must export an object that satisfies the <code>VoidPlugin</code> interface.
 					Below is a complete reference of every property and method.
 				</p>
-				<table className={styles.docs_table}>
+				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Field</th>
@@ -275,14 +273,14 @@ module.exports = {
 				</table>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>PluginInfo — what the UI receives</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>PluginInfo — what the UI receives</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The main process serialises each registered plugin into a <code>PluginInfo</code> object
 					and sends it to the renderer via <code>plugin:list-updated</code>. This is the shape the
 					Plugins page works with — not the full <code>VoidPlugin</code>.
 				</p>
-				<table className={styles.docs_table}>
+				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Field</th>
@@ -373,20 +371,20 @@ module.exports = {
 						</tr>
 					</tbody>
 				</table>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					External plugin enabled state is persisted separately in{' '}
 					<code>external-plugins-state.json</code> inside userData and read back on the next{' '}
 					<code>startAll()</code> call.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>PresencePayload fields</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>PresencePayload fields</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Return this object from <code>getPayload()</code>. Return <code>null</code> when the
 					plugin has nothing to show — a lower-priority plugin will take over.
 				</p>
-				<table className={styles.docs_table}>
+				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Field</th>
@@ -455,13 +453,13 @@ module.exports = {
 				</table>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>PluginContext API</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>PluginContext API</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The <code>ctx</code> object passed to <code>start(ctx)</code> gives you access to app
 					internals:
 				</p>
-				<table className={styles.docs_table}>
+				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
 					<thead>
 						<tr>
 							<th>Method / Property</th>
@@ -533,19 +531,19 @@ module.exports = {
 				</table>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Shared config files — readConfig reference</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Shared config files — readConfig reference</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					<code>ctx.readConfig(name)</code> first looks for{' '}
 					<code>plugins-data/{'{pluginId}/{name}'}.json</code>, then falls back to the root userData
 					directory. This means you can read the user's own app config from any plugin — useful for
 					reusing images, buttons, and activity type the user already set up.
 				</p>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					All files live in the Electron <strong>userData</strong> directory (
 					<code>ctx.userDataPath</code>). Below are all shared files you can read:
 				</p>
-				<table className={styles.docs_table}>
+				<table className='w-full border-collapse text-\[13px\] text-text-secondary'>
 					<thead>
 						<tr>
 							<th>name argument</th>
@@ -679,10 +677,10 @@ module.exports = {
 						</tr>
 					</tbody>
 				</table>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Example — read the user's image cycles and activity type in your plugin:
 				</p>
-				<pre className={styles.docs_code}>{`async start(ctx) {
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`async start(ctx) {
   // Read shared image cycles
   const imgCfg = await ctx.readConfig('image-cycles')
   const cycles = imgCfg?.cycles ?? []
@@ -708,12 +706,12 @@ module.exports = {
     priority: 60,
   }
 }`}</pre>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					<strong>Write your own config</strong> with <code>ctx.writeConfig(name, data)</code> — it
 					saves to <code>plugins-data/{'{pluginId}/{name}'}.json</code> and never touches shared
 					files. Use it to persist plugin-specific settings like API tokens or user preferences.
 				</p>
-				<pre className={styles.docs_code}>{`// Save
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// Save
 await ctx.writeConfig('my-state', { apiToken: 'abc123', lastFetch: Date.now() })
 
 // Read back (reads plugin-private storage first)
@@ -721,13 +719,13 @@ const state = await ctx.readConfig('my-state')
 const token = state?.apiToken ?? ''`}</pre>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Plugin controls</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Plugin controls</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Controls are rendered automatically on the plugin card in the Plugins page. Three types
 					are supported:
 				</p>
-				<pre className={styles.docs_code}>{`controls: [
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`controls: [
   // Toggle — wired to an IPC method
   {
     type: 'toggle',
@@ -767,14 +765,14 @@ const token = state?.apiToken ?? ''`}</pre>
 ]`}</pre>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Folder plugin + worker.js</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Folder plugin + worker.js</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					For CPU-intensive tasks, ship a <code>worker.js</code> in the same folder. The app detects
 					it via <code>ctx.pluginDir</code> and runs it in a Worker thread. The worker communicates
 					via <code>parentPort.postMessage</code>.
 				</p>
-				<pre className={styles.docs_code}>{`// my-plugin/index.js
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin/index.js
 const { Worker } = require('worker_threads')
 const path = require('path')
 
@@ -810,14 +808,14 @@ setInterval(() => {
 }, 5000)`}</pre>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Native npm modules</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Native npm modules</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Add a <code>package.json</code> to your plugin folder. The app runs{' '}
 					<code>npm install</code> automatically. If native <code>.node</code> files are detected,
 					it runs <code>electron-rebuild</code> to recompile them against the correct Electron ABI.
 				</p>
-				<pre className={styles.docs_code}>{`// my-plugin/package.json
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin/package.json
 {
   "name": "my-void-plugin",
   "version": "1.0.0",
@@ -825,19 +823,19 @@ setInterval(() => {
     "some-native-module": "1.2.3"
   }
 }`}</pre>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					A <code>.rebuilt</code> marker file is created after a successful rebuild so it only
 					happens once. Delete it to force a rebuild.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>manifest.json (for publishing)</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>manifest.json (for publishing)</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Add a <code>manifest.json</code> to your folder plugin so the auto-manifest script can
 					pick up your metadata without evaluating your code:
 				</p>
-				<pre className={styles.docs_code}>{`// my-plugin/manifest.json
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// my-plugin/manifest.json
 {
   "id": "my-plugin",
   "title": "My Plugin",
@@ -856,14 +854,14 @@ setInterval(() => {
 }`}</pre>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>How the active plugin is chosen</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>How the active plugin is chosen</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Every tick the engine picks exactly one plugin to show in Discord. The algorithm runs in
 					two passes over all <strong>enabled</strong> plugins sorted by <code>priority</code>{' '}
 					descending:
 				</p>
-				<pre className={styles.docs_code}>{`Pass 1 — exclusive plugins only
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`Pass 1 — exclusive plugins only
   for each plugin (highest priority first):
     if plugin.exclusive && plugin.getPayload() !== null
       → use this payload, stop
@@ -874,52 +872,52 @@ Pass 2 — all plugins
       → use this payload, stop
 
 If nothing returned a payload → Discord presence is cleared`}</pre>
-				<p className={styles.docs_text}>Practical rules:</p>
-				<ul className={styles.docs_list}>
-					<li className={styles.docs_list_item}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>Practical rules:</p>
+				<ul className='flex flex-col gap-1.5 pl-4 list-disc'>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Set <code>priority</code> higher than the plugin you want to override. Builtin values:
 						<code> default = 0</code>, <code>hardware = 50</code>, <code>smtc = 70</code>. Use{' '}
 						<code>75+</code> to beat everything.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Return <code>null</code> from <code>getPayload()</code> when your plugin has nothing to
 						show — the engine falls through to the next one automatically.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<code>exclusive: true</code> means your plugin blocks pass 2 entirely if it returns a
 						payload. Only use it if you want to prevent any fallback (like hardware does).
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Priority can be changed by the user at runtime from the Plugins page — do not assume
 						your initial value is permanent.
 					</li>
 				</ul>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Hot-reload behaviour</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Hot-reload behaviour</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The app watches the <code>plugins/</code> directory with <code>fs.watch</code>. When a
 					file or folder changes:
 				</p>
-				<ul className={styles.docs_list}>
-					<li className={styles.docs_list_item}>
+				<ul className='flex flex-col gap-1.5 pl-4 list-disc'>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>File added or changed</strong> — the old instance is stopped and unregistered,
 						the new file is <code>require()</code>d fresh (cache is cleared). If loading succeeds
 						the plugin is registered and a toast appears.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>File removed</strong> — the plugin is stopped, unregistered, and removed from
 						the UI. No restart needed.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>Load error</strong> — the error is logged, the plugin stays unregistered. The
 						previously running version is already gone. Fix the file and save again to retry.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Changes are debounced by 500 ms to handle editors that write files in multiple steps.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						If a folder plugin has a <code>package.json</code> without <code>node_modules/</code>,{' '}
 						<code>npm install</code> runs automatically before loading. This can take a few seconds
 						on first install — the Logs view opens automatically so you can see progress.
@@ -927,25 +925,25 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 				</ul>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Install deep link</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Install deep link</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Plugins are installed through a server-issued one-time link. When a user clicks{' '}
 					<strong>Install in app</strong> on the Plugins page, the site requests a signed ticket
 					from the server and opens:
 				</p>
-				<pre className={styles.docs_code}>{`voidpresence://action?ticket=<one-time-token>`}</pre>
-				<p className={styles.docs_text}>
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`voidpresence://action?ticket=<one-time-token>`}</pre>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The app exchanges the ticket with the server, which returns the verified plugin source URL
 					and metadata. The user sees a confirmation prompt before anything is downloaded. Direct{' '}
 					<code>voidpresence://install-plugin?url=…</code> links are no longer accepted.
 				</p>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					The Plugins page on this site generates install buttons automatically from{' '}
 					<code>plugins-manifest.json</code>. If you publish via PR, the install button appears for
 					free once your plugin is merged.
 				</p>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					For folder plugins the app calls the GitHub Contents API to walk the directory tree and
 					download every file individually. The folder is saved to{' '}
 					<code>userData/plugins/{'{pluginId}'}/</code>. Existing <code>node_modules/</code> and{' '}
@@ -953,15 +951,15 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Input controls and storage</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Input controls and storage</h3>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					<code>input</code> controls are the{' '}
 					<strong>only control type that works reliably for external plugins</strong>. When the user
 					types, the renderer saves the value automatically via <code>plugins:set-storage</code> IPC
 					after a 600 ms debounce — no extra wiring needed.
 				</p>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					<code>toggle</code> and <code>select</code> controls call{' '}
 					<code>window.electronAPI[ipcMethod](value)</code> directly. For that to work the method
 					must be registered in the app's <code>ElectronAPI</code>. Builtin plugins have their
@@ -970,11 +968,11 @@ If nothing returned a payload → Discord presence is cleared`}</pre>
 					<strong>toggle and select will render but clicking them will silently do nothing</strong>.
 					Use <code>input</code> for all user-facing settings in external plugins.
 				</p>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Values are stored in <code>userData/plugin-{'{pluginId}'}-state.json</code> under the{' '}
 					<code>storageKey</code> you specified. Read it back in your plugin like this:
 				</p>
-				<pre className={styles.docs_code}>{`// In start(ctx) or in your poll function:
+				<pre className='overflow-x-auto rounded-lg border border-border bg-bg p-4 font-mono text-\[12px\] text-text-secondary'>{`// In start(ctx) or in your poll function:
 const fs = require('fs')
 const path = require('path')
 
@@ -991,43 +989,43 @@ function readState(ctx, key, fallback = '') {
 // Usage
 const token = readState(ctx, 'myToken', '')
 const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</pre>
-				<p className={styles.docs_text}>
+				<p className='text-\[13px\] leading-relaxed text-text-secondary'>
 					Alternatively use <code>ctx.readConfig(name)</code> which does the same lookup
 					asynchronously and is already built into the context.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Limitations and gotchas</h3>
-				<ul className={styles.docs_list}>
-					<li className={styles.docs_list_item}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Limitations and gotchas</h3>
+				<ul className='flex flex-col gap-1.5 pl-4 list-disc'>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>No native modules in single-file plugins.</strong> A bare <code>.js</code> file
 						cannot have a <code>node_modules/</code> next to it — the watcher only processes one
 						file. To use npm packages, use a folder plugin with <code>package.json</code>.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>id must not conflict with builtins.</strong> The reserved ids are{' '}
 						<code>default</code>, <code>smtc</code>, <code>hardware</code>. Plugins with these ids
 						are rejected at load time with a warning in the log.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>Plugins run in the main process.</strong> A crash or infinite loop in your
 						plugin can hang the entire app. Use <code>try/catch</code> around all async operations
 						and offload heavy work to a <code>worker.js</code>.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>Do not block the event loop.</strong> Synchronous CPU work longer than ~50 ms
 						will stutter the UI. Use <code>async/await</code>, <code>setTimeout</code>, or a Worker
 						thread.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>
 							Always implement <code>stop()</code> properly.
 						</strong>{' '}
 						Timers and workers that are not cleaned up keep running after the plugin is disabled and
 						cause double-update bugs. Set every handle to <code>null</code> after clearing it.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>
 							<code>onConfigChanged</code> keys are limited.
 						</strong>{' '}
@@ -1035,20 +1033,20 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 						<code>'cycles'</code>. Changes to other shared configs (timer, party, activity type) are
 						not notified — read them fresh on each tick instead.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>toggle and select controls don't work in external plugins.</strong> They render
 						correctly but clicking them calls <code>window.electronAPI[ipcMethod]</code> which only
 						exists for builtin-registered methods. For external plugins use <code>input</code> for
 						all settings — it's the only type with a universal IPC handler (
 						<code>plugins:set-storage</code>).
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>Discord limits on payload fields.</strong> <code>details</code> and{' '}
 						<code>state</code> max 128 characters each. Buttons max 2, button label max 32
 						characters, URL must start with <code>https://</code>. Exceeding limits silently
 						truncates or drops the field.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>
 							Hot-reload clears <code>require</code> cache.
 						</strong>{' '}
@@ -1056,7 +1054,7 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 						persist state only in memory it will be lost on every save. Use{' '}
 						<code>ctx.writeConfig</code> or the state file to survive reloads.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						<strong>electron-rebuild runs only once per folder.</strong> A <code>.rebuilt</code>{' '}
 						marker file prevents redundant rebuilds. If you update a native dependency version,
 						delete <code>.rebuilt</code> manually to force a rebuild.
@@ -1064,15 +1062,15 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 				</ul>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Publishing your plugin</h3>
-				<ol className={styles.docs_list_ordered}>
-					<li className={styles.docs_list_item}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-\[13px\] font-semibold uppercase tracking-wider text-text-muted'>Publishing your plugin</h3>
+				<ol className='flex flex-col gap-2 pl-4 list-decimal'>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Add <code>author</code>, <code>description</code>, <code>tags</code> and{' '}
 						<code>preview.slides</code> to your <code>module.exports</code> (or to{' '}
 						<code>manifest.json</code> for folder plugins).
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Open a pull request to{' '}
 						<a
 							style={{ color: 'white' }}
@@ -1084,11 +1082,11 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 						</a>{' '}
 						and place your <code>.js</code> file or folder inside <code>plugins/</code>.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						After merge, run <code>npm run build:manifest</code> — it auto-generates{' '}
 						<code>plugins-manifest.json</code> from your source, including slides and metadata.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-\[13px\] leading-relaxed text-text-secondary'>
 						Your plugin appears on the Plugins page and can be installed with one click via the
 						server-issued install link.
 					</li>
@@ -1104,7 +1102,6 @@ const url   = readState(ctx, 'steamUrl', 'https://steamcommunity.com/id/me')`}</
 				subtitle='Build and publish external plugins for Void Presence.'
 			/>
 			<PanelLayout left={left} right={right} />
-			<Footer />
 		</Page>
 	)
 }

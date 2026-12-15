@@ -46,6 +46,7 @@ async function fetchInitialPresence(): Promise<FetchResponse> {
 	if (!res.ok) {
 		return { items: [], total: 0, offset: 0, limit: INITIAL_LIMIT }
 	}
+
 	return (await res.json()) as FetchResponse
 }
 

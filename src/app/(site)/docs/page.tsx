@@ -1,11 +1,8 @@
 import Page from '@/components/page'
-import Footer from '@components/footer'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
 import { InfoBox } from '@components/status-info/info-box'
 import type { Metadata } from 'next'
-import RpcPreviewClient from '../download/rpc-preview-client'
-import styles from './docs.module.scss'
 
 export const metadata: Metadata = {
 	title: 'Docs',
@@ -83,82 +80,98 @@ export default function DocsPage() {
 	)
 
 	const right = (
-		<article className={styles.docs_content}>
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_title}>Overview</h3>
-				<p className={styles.docs_text}>
+		<article className='flex flex-col gap-6'>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[15px] font-semibold text-text-primary'>Overview</h3>
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					Void Presence is an advanced Discord Rich Presence manager with customizable button pairs,
 					text cycles, image rotation and profile management via drag and drop.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Quick usage</h3>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
+					Quick usage
+				</h3>
 
-				<div className={styles.quick_shell}>
-					<div className={styles.quick_top}>
-						<div className={styles.quick_status_chip}>
-							<span className={styles.quick_status_dot} />
+				<div className='rounded-xl border border-border bg-bg p-4'>
+					<div className='mb-3 flex items-center justify-between'>
+						<div className='inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-text-muted'>
+							<span className='size-1.5 rounded-full bg-[var(--color-green)]' />
 							<span>ACTIVE SESSION</span>
 						</div>
-						<div className={styles.quick_activity_title}>
-							<span className={styles.quick_activity_main}>Idle</span>
-							<span className={styles.quick_activity_sub}>Waiting for Discord</span>
+						<div className='flex flex-col items-end'>
+							<span className='text-[12px] font-medium text-text-secondary'>Idle</span>
+							<span className='text-[11px] text-text-muted'>Waiting for Discord</span>
 						</div>
 					</div>
 
-					<div className={styles.quick_row}>
-						<span className={styles.quick_label}>client id</span>
+					<div className='mb-2 flex items-center gap-2'>
+						<span className='w-24 shrink-0 text-[12px] text-text-muted'>client id</span>
 						<input
-							className={styles.quick_input}
+							className='w-full rounded-lg border border-border bg-bg-elevated px-3 py-1.5 text-[13px] text-text-secondary outline-none'
 							placeholder='Application ID'
 							readOnly
 							value='123456789012345678'
 						/>
-						<button className={styles.quick_btn}>save</button>
+						<button className='rounded-lg border border-border bg-bg-tertiary px-3 py-1.5 text-[13px] text-text-secondary transition-colors hover:bg-bg-elevated'>
+							save
+						</button>
 					</div>
 
-					<div className={styles.quick_row}>
-						<span className={styles.quick_label}>update(sec)</span>
-						<input className={styles.quick_input} placeholder='30' readOnly />
+					<div className='mb-3 flex items-center gap-2'>
+						<span className='w-24 shrink-0 text-[12px] text-text-muted'>update(sec)</span>
+						<input
+							className='w-full rounded-lg border border-border bg-bg-elevated px-3 py-1.5 text-[13px] text-text-secondary outline-none'
+							placeholder='30'
+							readOnly
+						/>
 					</div>
 
-					<div className={styles.quick_blocks}>
-						<div className={styles.quick_block}>
-							<div className={styles.quick_block_header}>
-								<span className={styles.quick_block_label}>Details &amp; State</span>
-								<button className={styles.quick_block_add}>+ DETAILS &amp; STATE</button>
+					<div className='flex flex-col gap-2'>
+						<div className='rounded-lg border border-border bg-bg-elevated p-3'>
+							<div className='mb-1.5 flex items-center justify-between'>
+								<span className='text-[12px] font-medium text-text-secondary'>
+									Details &amp; State
+								</span>
+								<button className='rounded border border-border bg-bg-tertiary px-2 py-0.5 text-[11px] text-text-muted transition-colors hover:bg-bg-elevated'>
+									+ DETAILS &amp; STATE
+								</button>
 							</div>
-							<div className={styles.quick_block_hint}>left column · text rows</div>
+							<div className='text-[11px] text-text-muted'>left column · text rows</div>
 						</div>
 
-						<div className={styles.quick_block}>
-							<div className={styles.quick_block_header}>
-								<span className={styles.quick_block_label}>images</span>
-								<button className={styles.quick_block_add}>+ image</button>
+						<div className='rounded-lg border border-border bg-bg-elevated p-3'>
+							<div className='mb-1.5 flex items-center justify-between'>
+								<span className='text-[12px] font-medium text-text-secondary'>images</span>
+								<button className='rounded border border-border bg-bg-tertiary px-2 py-0.5 text-[11px] text-text-muted transition-colors hover:bg-bg-elevated'>
+									+ image
+								</button>
 							</div>
-							<div className={styles.quick_block_hint}>
+							<div className='text-[11px] text-text-muted'>
 								center/right · large / small keys (small image and hover text are optional)
 							</div>
 						</div>
 
-						<div className={styles.quick_block}>
-							<div className={styles.quick_block_header}>
-								<span className={styles.quick_block_label}>button pairs</span>
-								<button className={styles.quick_block_add}>+ pair</button>
+						<div className='rounded-lg border border-border bg-bg-elevated p-3'>
+							<div className='mb-1.5 flex items-center justify-between'>
+								<span className='text-[12px] font-medium text-text-secondary'>button pairs</span>
+								<button className='rounded border border-border bg-bg-tertiary px-2 py-0.5 text-[11px] text-text-muted transition-colors hover:bg-bg-elevated'>
+									+ pair
+								</button>
 							</div>
-							<div className={styles.quick_block_hint}>bottom block · button 1 / button 2</div>
+							<div className='text-[11px] text-text-muted'>bottom block · button 1 / button 2</div>
 						</div>
 					</div>
 				</div>
 
-				<ol className={styles.docs_list_ordered}>
-					<li className={styles.docs_list_item}>
+				<ol className='flex list-decimal flex-col gap-2 pl-4'>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Open Discord desktop and keep it running. In Void Presence, the status chip at the top
-						of the main card (same as in the mini preview above) will switch from “Waiting for
-						Discord” once the RPC connection is ready.
+						of the main card (same as in the mini preview above) will switch from "Waiting for
+						Discord" once the RPC connection is ready.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						In the{' '}
 						<a
 							style={{ color: 'white', textDecoration: 'underline' }}
@@ -168,314 +181,404 @@ export default function DocsPage() {
 						>
 							Discord Developer Portal
 						</a>
-						, <span className={styles.docs_code_text}>New Application</span>, give it a name and
-						choose an <span className={styles.docs_code_text}>App icon</span>. This icon will be
-						used as the avatar of your activity when you are in a Discord voice or text channel.
+						,{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							New Application
+						</code>
+						, give it a name and choose an{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							App icon
+						</code>
+						. This icon will be used as the avatar of your activity when you are in a Discord voice
+						or text channel.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						On the application page, copy the{' '}
-						<span className={styles.docs_code_text}>APPLICATION ID</span> and paste it into the
-						rounded <span className={styles.docs_code_text}>client id</span> field at the top of the
-						main card in Void Presence (see the first row in the preview). Then click the{' '}
-						<span className={styles.docs_code_text}>save</span> button on the right of this row.
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							APPLICATION ID
+						</code>{' '}
+						and paste it into the rounded{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							client id
+						</code>{' '}
+						field at the top of the main card in Void Presence (see the first row in the preview).
+						Then click the{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							save
+						</code>{' '}
+						button on the right of this row.
 					</li>
-					<li className={styles.docs_list_item}>
-						In the row below, set <span className={styles.docs_code_text}>update(sec)</span> – this
-						is how often Void Presence will move to the next entry in your cycles (for example, 30
-						seconds for a slow rotation).
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
+						In the row below, set{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							update(sec)
+						</code>{' '}
+						– this is how often Void Presence will move to the next entry in your cycles (for
+						example, 30 seconds for a slow rotation).
 					</li>
-					<li className={styles.docs_list_item}>
-						In the <span className={styles.docs_code_text}>Details &amp; State</span> block on the
-						left side of the main card (first small block in the preview), click{' '}
-						<span className={styles.docs_code_text}>+ DETAILS &amp; STATE</span>. In each new row
-						that appears, type the top line into the first pill input (Details) and the second line
-						into the lower pill input (State).
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
+						In the{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							Details &amp; State
+						</code>{' '}
+						block on the left side of the main card (first small block in the preview), click{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							+ DETAILS &amp; STATE
+						</code>
+						. In each new row that appears, type the top line into the first pill input (Details)
+						and the second line into the lower pill input (State).
 					</li>
-					<li className={styles.docs_list_item}>
-						In the <span className={styles.docs_code_text}>images</span> block (middle block in the
-						preview), click <span className={styles.docs_code_text}>+ image</span>. For each row,
-						fill the large image key, and optionally the small image key and hover texts – these
-						fields can be left empty if you only need one image without captions.
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
+						In the{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							images
+						</code>{' '}
+						block (middle block in the preview), click{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							+ image
+						</code>
+						. For each row, fill the large image key, and optionally the small image key and hover
+						texts – these fields can be left empty if you only need one image without captions.
 					</li>
-					<li className={styles.docs_list_item}>
-						In the <span className={styles.docs_code_text}>button pairs</span> block (bottom block
-						in the preview), click <span className={styles.docs_code_text}>+ pair</span>. In each
-						row, type the label and HTTPS URL for Button 1 and optionally Button 2; if Button 2 is
-						empty, only the first button will appear in Discord.
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
+						In the{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							button pairs
+						</code>{' '}
+						block (bottom block in the preview), click{' '}
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							+ pair
+						</code>
+						. In each row, type the label and HTTPS URL for Button 1 and optionally Button 2; if
+						Button 2 is empty, only the first button will appear in Discord.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						When all fields are filled, click the{' '}
-						<span className={styles.docs_code_text}>Save and Restart Presence</span> button under
-						the main card in the app to apply your configuration. The current payload panel at the
-						bottom of the window will show exactly what is being sent to Discord.
+						<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+							Save and Restart Presence
+						</code>{' '}
+						button under the main card in the app to apply your configuration. The current payload
+						panel at the bottom of the window will show exactly what is being sent to Discord.
 					</li>
 				</ol>
 
-				<p className={styles.docs_text}>
-					Click <span className={styles.docs_code_text}>Save and Restart Presence</span> after each
-					change – the app will automatically save your configuration and restart the active Rich
-					Presence session with the updated details, images and buttons.
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
+					Click{' '}
+					<code className='rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[12px] text-text-secondary'>
+						Save and Restart Presence
+					</code>{' '}
+					after each change – the app will automatically save your configuration and restart the
+					active Rich Presence session with the updated details, images and buttons.
 				</p>
 
-				<div className={styles.rpc_preview_section}>
-					<div className={styles.rpc_card_preview}>
-						<RpcPreviewClient config={config} />
-					</div>
-					<div className={styles.preview_label}>
+				<div className='flex flex-col gap-3'>
+					<div className='text-center text-[11px] font-medium tracking-widest text-text-muted uppercase'>
 						<span>YOUR APP NAME from Discord Developer Portal</span>
 					</div>
-					<div className={styles.preview_legend}>
+					<div className='flex flex-col gap-1'>
 						<div>
-							<span className={styles.legend_key}>details</span> - main line (from Details input)
+							<code className='font-mono text-[11px] text-text-secondary'>details</code> - main line
+							(from Details input)
 						</div>
 						<div>
-							<span className={styles.legend_key}>state</span> - subtitle (from State input)
+							<code className='font-mono text-[11px] text-text-secondary'>state</code> - subtitle
+							(from State input)
 						</div>
 						<div>
-							<span className={styles.legend_key}>largeImage</span> - main artwork (from Images
-							block)
+							<code className='font-mono text-[11px] text-text-secondary'>largeImage</code> - main
+							artwork (from Images block)
 						</div>
 						<div>
-							<span className={styles.legend_key}>buttons</span> - clickable links (from Button
-							pairs)
+							<code className='font-mono text-[11px] text-text-secondary'>buttons</code> - clickable
+							links (from Button pairs)
 						</div>
 					</div>
 				</div>
 
-				<p className={styles.docs_text}>
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					<strong>App icon is important:</strong> This icon appears as your activity avatar when
 					you're in Discord voice/text channels. Upload a 512x512 PNG with transparent background
 					for best results.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>How cycles work</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
+					How cycles work
+				</h3>
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					Internally, each list (text, images, buttons) is an ordered array of rows. On every tick,
 					Void Presence moves an index forward and uses the row at that position for the next Rich
 					Presence update.
 				</p>
-				<ul className={styles.docs_list}>
-					<li className={styles.docs_list_item}>
+				<ul className='flex flex-col gap-1.5 pl-4'>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Text cycle – rows from the Details &amp; State list are used for the main and secondary
 						lines in Discord.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Image cycle – rows from the images list control large/small image keys and their hover
 						texts.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Button cycle – rows from the button pairs list control the two clickable buttons;
 						missing second button is simply ignored.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						If a list has only one row, the same values repeat on every step while other lists still
 						rotate through their own rows.
 					</li>
 				</ul>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Cycles UI demo</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
+					Cycles UI demo
+				</h3>
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					This example mirrors the Details &amp; State section in the desktop app: a label row, a
-					rounded “+ Details &amp; State” button and a vertical list of draggable rows inside the
+					rounded "+ Details &amp; State" button and a vertical list of draggable rows inside the
 					cycles-list area.
 				</p>
-				<div className={styles.demo_card}>
-					<div className={styles.demo_header}>
-						<span className={styles.demo_label}>Details &amp; State</span>
-						<button className={styles.demo_add_btn}>+ DETAILS &amp; STATE</button>
+
+				<div className='rounded-xl border border-border bg-bg p-4'>
+					<div className='mb-3 flex items-center justify-between'>
+						<span className='text-[13px] font-medium text-text-secondary'>Details &amp; State</span>
+						<button className='rounded-lg border border-border bg-bg-tertiary px-3 py-1.5 text-[13px] text-text-secondary transition-colors hover:bg-bg-elevated'>
+							+ DETAILS &amp; STATE
+						</button>
 					</div>
-					<div className={styles.demo_list} aria-label='cycles-list'>
-						<div className={styles.demo_row}>
-							<div className={styles.demo_row_body}>
+					<div className='flex flex-col gap-2' aria-label='cycles-list'>
+						<div className='flex items-center gap-2 rounded-lg border border-border bg-bg-elevated p-2'>
+							<div className='flex flex-1 flex-col gap-1.5'>
 								<input
-									className={styles.demo_input}
+									className='w-full rounded border border-border bg-bg px-2.5 py-1 text-[13px] text-text-secondary outline-none'
 									placeholder='Working on Void Presence'
 									readOnly
 									aria-label='Working on Void Presence'
 								/>
 								<input
-									className={styles.demo_input}
+									className='w-full rounded border border-border bg-bg px-2.5 py-1 text-[13px] text-text-secondary outline-none'
 									placeholder='Idle · Desktop client'
 									readOnly
 									aria-label='Idle · Desktop client'
 								/>
 							</div>
-							<button className={styles.demo_remove_btn}>×</button>
+							<button className='shrink-0 text-[16px] text-text-muted hover:text-text'>×</button>
 						</div>
-						<div className={styles.demo_row}>
-							<div className={styles.demo_row_body}>
+						<div className='flex items-center gap-2 rounded-lg border border-border bg-bg-elevated p-2'>
+							<div className='flex flex-1 flex-col gap-1.5'>
 								<input
-									className={styles.demo_input}
+									className='w-full rounded border border-border bg-bg px-2.5 py-1 text-[13px] text-text-secondary outline-none'
 									placeholder='Playing Escape from Tarkov'
 									readOnly
 									aria-label='Playing Escape from Tarkov'
 								/>
 								<input
-									className={styles.demo_input}
+									className='w-full rounded border border-border bg-bg px-2.5 py-1 text-[13px] text-text-secondary outline-none'
 									placeholder='Custom RPC overlay'
 									readOnly
 									aria-label='Custom RPC overlay'
 								/>
 							</div>
-							<button className={styles.demo_remove_btn}>×</button>
+							<button className='shrink-0 text-[16px] text-text-muted hover:text-text'>×</button>
 						</div>
-						<div className={`${styles.demo_row} ${styles.demo_row_dragging}`}>
-							<div className={styles.demo_row_body}>
+						<div className='flex items-center gap-2 rounded-lg border border-border bg-bg-elevated p-2 opacity-70 ring-1 ring-border'>
+							<div className='flex flex-1 flex-col gap-1.5'>
 								<input
-									className={styles.demo_input}
+									className='w-full rounded border border-border bg-bg px-2.5 py-1 text-[13px] text-text-secondary outline-none'
 									placeholder='Browsing configs on website'
 									readOnly
 									aria-label='Browsing configs on website'
 								/>
 								<input
-									className={styles.demo_input}
+									className='w-full rounded border border-border bg-bg px-2.5 py-1 text-[13px] text-text-secondary outline-none'
 									placeholder='Drag & drop profiles'
 									readOnly
 									aria-label='Drag & drop profiles'
 								/>
 							</div>
-							<button className={styles.demo_remove_btn}>×</button>
+							<button className='shrink-0 text-[16px] text-text-muted hover:text-text'>×</button>
 						</div>
 					</div>
-					<div className={styles.demo_footer}>
-						<div className={styles.demo_chip}>UPDATE(SEC): 30</div>
-						<div className={styles.demo_chip}>3 STEPS IN CYCLE</div>
+					<div className='mt-3 flex items-center gap-2'>
+						<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-text-muted'>
+							UPDATE(SEC): 30
+						</div>
+						<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-text-muted'>
+							3 STEPS IN CYCLE
+						</div>
 					</div>
 				</div>
-				<p className={styles.docs_text}>
+
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					In the real app, each row in the cycles-list is draggable: on drag it darkens, gets a glow
 					border and shadow, and you can drop it above or below other rows to change the order in
 					which statuses appear in Discord.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Payload & logs</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
+					Payload &amp; logs
+				</h3>
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					Below the main card, the current payload block shows the Buttons, Object, State and Uptime
 					fields that match what is currently sent to Discord, and the logs tab collects a
 					scrollable list of update entries.
 				</p>
-				<div className={styles.payload_demo}>
-					<div className={styles.payload_demo_header}>current payload</div>
-					<div className={styles.payload_demo_grid}>
-						<span className={styles.payload_demo_label}>Buttons</span>
-						<span className={styles.payload_demo_value}>Support · Website</span>
-						<span className={styles.payload_demo_label}>Object</span>
-						<span className={styles.payload_demo_value}>void_presence_activity_v2</span>
-						<span className={styles.payload_demo_label}>State</span>
-						<span className={styles.payload_demo_value}>Idle · Desktop client</span>
-						<span className={styles.payload_demo_label}>Uptime</span>
-						<span className={styles.payload_demo_value}>00:12:34</span>
+
+				<div className='rounded-xl border border-border bg-bg p-4'>
+					<div className='mb-3 text-[11px] font-semibold tracking-wider text-text-muted uppercase'>
+						current payload
 					</div>
-					<div className={styles.payload_demo_status}>last update: OK · 3 cycles</div>
+					<div className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5'>
+						<span className='text-[12px] text-text-muted'>Buttons</span>
+						<span className='font-mono text-[12px] text-text-secondary'>Support · Website</span>
+						<span className='text-[12px] text-text-muted'>Object</span>
+						<span className='font-mono text-[12px] text-text-secondary'>
+							void_presence_activity_v2
+						</span>
+						<span className='text-[12px] text-text-muted'>State</span>
+						<span className='font-mono text-[12px] text-text-secondary'>Idle · Desktop client</span>
+						<span className='text-[12px] text-text-muted'>Uptime</span>
+						<span className='font-mono text-[12px] text-text-secondary'>00:12:34</span>
+					</div>
+					<div className='mt-3 text-[11px] text-text-muted'>last update: OK · 3 cycles</div>
 				</div>
-				<div className={styles.logs_demo}>
-					<div className={styles.logs_demo_header}>
-						<span className={styles.logs_demo_title}>logs</span>
-						<span className={styles.logs_demo_counter}>3 entries</span>
+
+				<div className='rounded-xl border border-border bg-bg p-4'>
+					<div className='mb-3 flex items-center justify-between'>
+						<span className='text-[11px] font-semibold tracking-wider text-text-muted uppercase'>
+							logs
+						</span>
+						<span className='font-mono text-[11px] text-text-muted'>3 entries</span>
 					</div>
-					<div className={styles.logs_demo_list}>
-						<div className={styles.logs_demo_item}>
-							<span className={styles.logs_demo_dot_success} />
+					<div className='flex flex-col gap-2'>
+						<div className='flex items-start gap-2.5'>
+							<span className='mt-1 size-1.5 shrink-0 rounded-full bg-[var(--color-green)]' />
 							<div>
-								<div className={styles.logs_demo_message}>Presence updated</div>
-								<div className={styles.logs_demo_meta}>OK · 18:32:10</div>
+								<div className='text-[13px] text-text-secondary'>Presence updated</div>
+								<div className='text-[11px] text-text-muted'>OK · 18:32:10</div>
 							</div>
 						</div>
-						<div className={styles.logs_demo_item}>
-							<span className={styles.logs_demo_dot_success} />
+						<div className='flex items-start gap-2.5'>
+							<span className='mt-1 size-1.5 shrink-0 rounded-full bg-[var(--color-green)]' />
 							<div>
-								<div className={styles.logs_demo_message}>Presence updated</div>
-								<div className={styles.logs_demo_meta}>OK · 18:31:40</div>
+								<div className='text-[13px] text-text-secondary'>Presence updated</div>
+								<div className='text-[11px] text-text-muted'>OK · 18:31:40</div>
 							</div>
 						</div>
-						<div className={styles.logs_demo_item_warn}>
-							<span className={styles.logs_demo_dot_warn} />
+						<div className='flex items-start gap-2.5'>
+							<span className='mt-1 size-1.5 shrink-0 rounded-full bg-[var(--color-warn)]' />
 							<div>
-								<div className={styles.logs_demo_message}>Discord not detected</div>
-								<div className={styles.logs_demo_meta}>WARN · 18:30:02</div>
+								<div className='text-[13px] text-text-secondary'>Discord not detected</div>
+								<div className='text-[11px] text-text-muted'>WARN · 18:30:02</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Profiles &amp; cloud sync</h3>
-				<p className={styles.docs_text}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
+					Profiles &amp; cloud sync
+				</h3>
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					Profiles store your cycles, images, buttons and client settings so you can quickly switch
 					between different setups.
 				</p>
-				<div className={styles.profiles_demo}>
-					<div className={styles.profiles_demo_header}>
-						<span className={styles.profiles_demo_label}>Profiles</span>
-						<span className={styles.profiles_demo_sub}>save / load presets</span>
+
+				<div className='rounded-xl border border-border bg-bg p-4'>
+					<div className='mb-3 flex items-center justify-between'>
+						<span className='text-[13px] font-medium text-text-secondary'>Profiles</span>
+						<span className='text-[11px] text-text-muted'>save / load presets</span>
 					</div>
-					<div className={styles.profiles_demo_row}>
-						<span>name</span>
-						<input placeholder='config name' readOnly value='Tarkov · Stream' />
-						<button>save</button>
+					<div className='mb-2 flex items-center gap-2'>
+						<span className='w-20 shrink-0 text-[12px] text-text-muted'>name</span>
+						<input
+							className='w-full rounded-lg border border-border bg-bg-elevated px-3 py-1.5 text-[13px] text-text-secondary outline-none'
+							placeholder='config name'
+							readOnly
+							value='Tarkov · Stream'
+						/>
+						<button className='rounded-lg border border-border bg-bg-tertiary px-3 py-1.5 text-[13px] text-text-secondary transition-colors hover:bg-bg-elevated'>
+							save
+						</button>
 					</div>
-					<div className={styles.profiles_demo_row}>
-						<span>author ID</span>
-						<input placeholder='optional author ID for cloud sync' readOnly value='vp_devollox' />
+					<div className='mb-3 flex items-center gap-2'>
+						<span className='w-20 shrink-0 text-[12px] text-text-muted'>author ID</span>
+						<input
+							className='w-full rounded-lg border border-border bg-bg-elevated px-3 py-1.5 text-[13px] text-text-secondary outline-none'
+							placeholder='optional author ID for cloud sync'
+							readOnly
+							value='vp_devollox'
+						/>
 					</div>
-					<div className={styles.profiles_demo_list_header}>
-						<span className={styles.profiles_demo_list_label}>saved configs</span>
-						<button className={styles.profiles_demo_small_btn}>export</button>
-						<button className={styles.profiles_demo_small_btn}>+ config</button>
-					</div>
-					<div className={styles.profiles_demo_list}>
-						<div className={styles.profiles_demo_item}>
-							<div className={styles.profiles_demo_item_main}>
-								<div className={styles.profiles_demo_item_title}>Tarkov · Stream</div>
-								<div className={styles.profiles_demo_item_sub}>3 text, 2 images, 2 buttons</div>
-							</div>
-							<button className={styles.profiles_demo_item_btn}>load</button>
+					<div className='mb-2 flex items-center justify-between'>
+						<span className='text-[12px] font-medium text-text-muted'>saved configs</span>
+						<div className='flex items-center gap-1.5'>
+							<button className='rounded border border-border bg-bg-tertiary px-2 py-0.5 text-[11px] text-text-muted transition-colors hover:bg-bg-elevated'>
+								export
+							</button>
+							<button className='rounded border border-border bg-bg-tertiary px-2 py-0.5 text-[11px] text-text-muted transition-colors hover:bg-bg-elevated'>
+								+ config
+							</button>
 						</div>
-						<div className={styles.profiles_demo_item}>
-							<div className={styles.profiles_demo_item_main}>
-								<div className={styles.profiles_demo_item_title}>Dev · Website</div>
-								<div className={styles.profiles_demo_item_sub}>2 text, 1 image, 1 button</div>
+					</div>
+					<div className='flex flex-col gap-1.5'>
+						<div className='flex items-center justify-between rounded-lg border border-border bg-bg-elevated p-2.5'>
+							<div>
+								<div className='text-[13px] font-medium text-text-secondary'>Tarkov · Stream</div>
+								<div className='text-[11px] text-text-muted'>3 text, 2 images, 2 buttons</div>
 							</div>
-							<button className={styles.profiles_demo_item_btn}>load</button>
+							<button className='rounded border border-border bg-bg-tertiary px-2.5 py-1 text-[12px] text-text-secondary transition-colors hover:bg-bg-elevated'>
+								load
+							</button>
+						</div>
+						<div className='flex items-center justify-between rounded-lg border border-border bg-bg-elevated p-2.5'>
+							<div>
+								<div className='text-[13px] font-medium text-text-secondary'>Dev · Website</div>
+								<div className='text-[11px] text-text-muted'>2 text, 1 image, 1 button</div>
+							</div>
+							<button className='rounded border border-border bg-bg-tertiary px-2.5 py-1 text-[12px] text-text-secondary transition-colors hover:bg-bg-elevated'>
+								load
+							</button>
 						</div>
 					</div>
 				</div>
-				<p className={styles.docs_text}>
+
+				<p className='text-[13px] leading-relaxed text-text-secondary'>
 					Export and import use JSON files that match exactly the buttonPairs, cycles and
 					imageCycles structures from the desktop client, so shared profiles behave the same on
 					another machine.
 				</p>
 			</section>
 
-			<section className={styles.docs_card}>
-				<h3 className={styles.docs_subtitle}>Features</h3>
-				<ul className={styles.docs_list}>
-					<li className={styles.docs_list_item}>
+			<section className='flex flex-col gap-3 rounded-xl border border-border bg-bg-secondary p-5'>
+				<h3 className='text-[13px] font-semibold tracking-wider text-text-muted uppercase'>
+					Features
+				</h3>
+				<ul className='flex flex-col gap-1.5 pl-4'>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Custom button pairs – Multiple button sets with labels and URLs; leave the second empty
 						if you only need a single button.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Status cycles – Rotate multiple details and state texts on a timer, independently from
 						images and buttons.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Image rotation – Cycle through large and small Rich Presence images; shorter image lists
 						are reused automatically.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Profiles with drag &amp; drop – Create and reorder presence presets.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Config import / export – Move setups between machines via JSON.
 					</li>
-					<li className={styles.docs_list_item}>
+					<li className='text-[13px] leading-relaxed text-text-secondary'>
 						Auto-launch &amp; auto-hide – Optional start on boot and to tray.
 					</li>
 				</ul>
@@ -490,7 +593,6 @@ export default function DocsPage() {
 				subtitle='Learn how to install, configure and debug your Discord Rich Presence.'
 			/>
 			<PanelLayout left={left} right={right} />
-			<Footer />
 		</Page>
 	)
 }

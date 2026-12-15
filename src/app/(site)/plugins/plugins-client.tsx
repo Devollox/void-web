@@ -94,7 +94,10 @@ export function PluginsClient({ initialPlugins }: Props) {
 				placeholder='Search plugins…'
 				count={filtered.length}
 			/>
-			<PluginsGrid plugins={filtered} />
+
+			<div className='-mx-5 w-auto sm:-mx-[var(--homepage-padding-inset)]'>
+				<PluginsGrid plugins={filtered} />
+			</div>
 		</div>
 	)
 }

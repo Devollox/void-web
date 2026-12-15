@@ -1,4 +1,3 @@
-import Footer from '@components/footer'
 import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import type { Metadata } from 'next'
@@ -845,7 +844,6 @@ export default function ApiDocsPage() {
 				subtitle='Browse HTTP endpoints in the same layout as your release schedule.'
 			/>
 			<ApiDocsClient initialEndpoints={endpoints} />
-			<Footer />
 		</Page>
 	)
 }

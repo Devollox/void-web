@@ -1,10 +1,5 @@
 'use client'
 
-import { Download } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { useMemo } from 'react'
-import styles from './download.module.scss'
-
 interface ReleaseAsset {
 	name: string
 	size: number
@@ -13,105 +8,95 @@ interface ReleaseAsset {
 
 interface Props {
 	assets?: ReleaseAsset[]
+	platform: 'windows' | 'macos' | 'linux'
 }
 
-type OsPlatform = 'windows' | 'macos' | 'linux'
+const EXT_ORDER = ['.exe', '.dmg', '.deb', '.rpm', '.zip']
 
-function detectPlatform(): OsPlatform {
-	if (typeof navigator === 'undefined') return 'windows'
-	const ua = navigator.userAgent.toLowerCase()
-	if (ua.includes('mac os') || ua.includes('macintosh')) return 'macos'
-	if (ua.includes('linux') && !ua.includes('android')) return 'linux'
-	return 'windows'
-}
-
-function pickAssetsForPlatform(platform: OsPlatform, assets: ReleaseAsset[]) {
+function getAssetsForPlatform(platform: Props['platform'], assets: ReleaseAsset[]) {
 	const n = (s: string) => s.toLowerCase()
 
-	const setup =
-		platform === 'windows'
-			? assets.find(a => n(a.name).endsWith('.exe') && n(a.name).includes('.setup.'))
-			: platform === 'macos'
-				? assets.find(a => n(a.name).endsWith('.dmg'))
-				: assets.find(a => n(a.name).endsWith('.deb')) ||
-					assets.find(a => n(a.name).endsWith('.rpm'))
+	const result = assets.filter(a => {
+		const name = n(a.name)
 
-	const portable =
-		platform === 'windows'
-			? assets.find(a => n(a.name).includes('.windows.') && n(a.name).endsWith('.zip')) ||
-				assets.find(a => n(a.name).endsWith('.zip'))
-			: platform === 'macos'
-				? assets.find(a => n(a.name).includes('.macos.') && n(a.name).endsWith('.zip')) ||
-					assets.find(a => n(a.name).endsWith('.zip'))
-				: assets.find(a => n(a.name).includes('.linux.') && n(a.name).endsWith('.zip')) ||
-					assets.find(a => n(a.name).endsWith('.zip'))
+		if (platform === 'windows')
+			return name.endsWith('.exe') || (name.includes('.windows.') && name.endsWith('.zip'))
 
-	const result: ReleaseAsset[] = []
-	if (setup) result.push(setup)
-	if (portable && portable.name !== setup?.name) result.push(portable)
-	return result
+		if (platform === 'macos')
+			return name.endsWith('.dmg') || (name.includes('.macos.') && name.endsWith('.zip'))
+
+		if (platform === 'linux')
+			return (
+				name.endsWith('.deb') ||
+				name.endsWith('.rpm') ||
+				(name.includes('.linux.') && name.endsWith('.zip'))
+			)
+
+		return false
+	})
+
+	return result.sort((a, b) => {
+		const aExt = EXT_ORDER.findIndex(e => a.name.toLowerCase().endsWith(e))
+		const bExt = EXT_ORDER.findIndex(e => b.name.toLowerCase().endsWith(e))
+
+		return aExt - bExt
+	})
 }
 
-function getDisplayName(filename: string): string {
-	return filename
-		.replace(/\.[0-9]+\.[0-9]+\.[0-9]+(?=\.)/i, '')
-		.replace(/\.(windows|macos|linux)(?=\.)/i, '')
-		.replace(/-win32-x64-[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?/i, '')
+function getLabel(name: string): string {
+	const n = name.toLowerCase()
+
+	if (n.endsWith('.exe')) return 'Setup .exe'
+
+	if (n.endsWith('.dmg')) return 'Disk Image .dmg'
+
+	if (n.endsWith('.deb')) return 'Debian .deb'
+
+	if (n.endsWith('.rpm')) return 'RPM .rpm'
+
+	if (n.endsWith('.zip')) return 'Portable .zip'
+
+	return name
 }
 
-export default function DownloadButtons({ assets }: Props) {
-	const router = useRouter()
-	const platform = useMemo(detectPlatform, [])
-
-	const selectedAssets = useMemo(() => {
-		if (!assets) return []
-		return pickAssetsForPlatform(platform, assets)
-	}, [assets, platform])
+export default function DownloadButtons({ assets, platform }: Props) {
+	const selected = assets ? getAssetsForPlatform(platform, assets) : []
 
 	const handleDownload = async (asset: ReleaseAsset) => {
 		try {
 			await fetch('/api/v1/analytics/app', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ type: 'app_download', channel: 'docs' }),
+				body: JSON.stringify({ type: 'app_download', channel: 'download' }),
 			})
-		} catch {
-		} finally {
-			const link = document.createElement('a')
-			link.href = asset.downloadUrl
-			link.download = asset.name
-			document.body.appendChild(link)
-			link.click()
-			document.body.removeChild(link)
+		} catch {}
 
-			setTimeout(() => {
-				router.push('/docs')
-			}, 1)
-		}
+		const link = document.createElement('a')
+
+		link.href = asset.downloadUrl
+		link.download = asset.name
+		document.body.appendChild(link)
+		link.click()
+		document.body.removeChild(link)
 	}
 
-	if (selectedAssets.length === 0) return null
+	if (selected.length === 0) {
+		return <span className='text-[13px] text-text-muted'>Coming soon</span>
+	}
 
 	return (
-		<div className={styles.assets_list}>
-			{selectedAssets.map((asset, idx) => (
+		<div className='flex flex-col gap-2'>
+			{selected.map(asset => (
 				<button
 					key={asset.name}
-					className={
-						idx === 0
-							? `${styles.download_btn_primary} ${styles.download_btn_highlighted}`
-							: styles.download_btn_primary
-					}
 					onClick={() => handleDownload(asset)}
 					title={asset.name}
+					className='group flex cursor-pointer items-center gap-1.5 text-[13px] text-text-secondary transition-colors duration-100 hover:text-text-primary'
 				>
-					<div className={styles.asset_info}>
-						<span className={styles.asset_name}>{getDisplayName(asset.name)}</span>
-						<span className={styles.asset_size}>{asset.size.toFixed(1)} MB</span>
-					</div>
-					<div className={styles.asset_action}>
-						<Download size={16} color='#f1f1f1' />
-					</div>
+					<span>{getLabel(asset.name)}</span>
+					<span className='text-text-muted transition-colors group-hover:text-text-secondary'>
+						↓
+					</span>
 				</button>
 			))}
 		</div>

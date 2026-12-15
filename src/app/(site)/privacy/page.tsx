@@ -1,7 +1,6 @@
-import type { Metadata } from 'next'
-import Page from '@/components/page'
-import Footer from '@/components/footer'
 import LegalDocument, { type LegalSection } from '@/components/legal-document'
+import Page from '@/components/page'
+import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
 	title: 'Privacy Policy — Void Presence',
@@ -63,7 +62,6 @@ export default function PrivacyPage() {
 				description='Void Presence is built with a local-first architecture. Here is a clear breakdown of what data is stored when you use the desktop client and cloud features.'
 				sections={PRIVACY_SECTIONS}
 			/>
-			<Footer />
 		</Page>
 	)
 }

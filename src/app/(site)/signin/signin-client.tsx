@@ -1,10 +1,8 @@
 'use client'
 
-import Footer from '@components/footer'
 import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
-import layoutStyles from '@components/panel-layout/layout-panels.module.scss'
 import { InfoBox } from '@components/status-info/info-box'
 import { getSession, signIn } from 'next-auth/react'
 import { useEffect } from 'react'
@@ -159,13 +157,13 @@ export function SignInPageClient() {
 
 	const right = (
 		<section className={styles.page_section}>
-			<div className={layoutStyles.preview_card_wrap}>
-				<div className={layoutStyles.preview_card}>
-					<div className={layoutStyles.preview_header}>
-						<h3 className={layoutStyles.preview_title}>Sign in</h3>
+			<div className='overflow-hidden rounded-xl border border-border bg-bg-secondary'>
+				<div className='flex flex-col gap-4 p-5'>
+					<div className='flex items-center justify-between'>
+						<h3 className='text-[15px] font-semibold text-text-primary'>Sign in</h3>
 
-						<div className={layoutStyles.preview_badge}>
-							<span className={layoutStyles.preview_badge_text}>Secure OAuth</span>
+						<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-3 py-0.5'>
+							<span className='font-mono text-[12px] text-text-secondary'>Secure OAuth</span>
 						</div>
 					</div>
 
@@ -223,7 +221,7 @@ export function SignInPageClient() {
 						</button>
 					</div>
 
-					<p className={layoutStyles.secondary_text}>
+					<p className='text-[12px] text-text-muted'>
 						We only use your account to authenticate you and sync your configs. You can revoke
 						access from your provider&apos;s settings at any time.
 					</p>
@@ -240,8 +238,6 @@ export function SignInPageClient() {
 			/>
 
 			<PanelLayout left={left} right={right} />
-
-			<Footer />
 		</Page>
 	)
 }

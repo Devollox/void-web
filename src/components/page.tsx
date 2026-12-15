@@ -1,18 +1,22 @@
-import Header from './navbar'
 import { type ReactNode } from 'react'
-
+import Footer from './footer'
+import Header from './navbar'
 
 type PageProps = {
 	children?: ReactNode
 }
 
-export default function Page({ children }: PageProps) {
+export default async function Page({ children }: PageProps) {
 	return (
-		<>
+		<div className='flex min-h-screen flex-col'>
 			<Header />
-			<main className='mx-auto mt-[63px] min-h-screen max-w-(--homepage-max-width) px-(--homepage-outer-padding)'>
+			<main
+				className='mt-[var(--header-height)] flex flex-1 flex-col'
+				style={{ minHeight: 'calc(100vh - var(--header-height))' }}
+			>
 				{children}
 			</main>
-		</>
+			<Footer />
+		</div>
 	)
 }

@@ -3,7 +3,6 @@
 import ChangelogClient from '@/app/(site)/download/changelog-client'
 import { InfoBox } from '@/components/status-info/info-box'
 import { PanelLayout } from '@components/panel-layout'
-import layoutStyles from '@components/panel-layout/layout-panels.module.scss'
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import styles from '../../(site)/presence/presence.module.scss'
@@ -49,12 +48,15 @@ type DocsClientProps = {
 
 function filterEndpoints(list: ApiEndpoint[], term: string) {
 	const q = term.toLowerCase()
+
 	if (!q) return list
+
 	return list.filter(endpoint => {
 		const path = endpoint.path.toLowerCase()
 		const title = endpoint.title.toLowerCase()
 		const desc = endpoint.description.toLowerCase()
 		const method = endpoint.method.toLowerCase()
+
 		return path.includes(q) || title.includes(q) || desc.includes(q) || method.includes(q)
 	})
 }
@@ -178,9 +180,11 @@ function ApiCardItem({ endpoint }: { endpoint: ApiEndpoint }) {
 
 	function getApiOrigin(path: string) {
 		const match = path.match(/^\/v(\d+)\//)
+
 		if (match && match[1] && match[1] !== '0') {
 			return API_ORIGIN_VX
 		}
+
 		return API_ORIGIN_V0
 	}
 
@@ -194,6 +198,7 @@ function ApiCardItem({ endpoint }: { endpoint: ApiEndpoint }) {
 	const handleCopyUrl = async (e: React.MouseEvent) => {
 		e.preventDefault()
 		e.stopPropagation()
+
 		try {
 			await navigator.clipboard.writeText(fullUrl)
 			setCopied(true)
@@ -348,14 +353,14 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 			right={
 				<section className={apiStyles.page_section}>
 					{right}
-					<div className={layoutStyles.preview_card_wrap}>
-						<div className={layoutStyles.preview_card}>
+					<div className='overflow-hidden rounded-lg border border-border bg-bg-secondary'>
+						<div className='flex flex-col gap-4 p-5'>
 							{v3Endpoints.length > 0 && (
 								<>
-									<div className={layoutStyles.preview_header}>
+									<div className='flex items-center justify-between'>
 										<h3 className={apiStyles.preview_title}>{title}</h3>
-										<div className={layoutStyles.preview_badge}>
-											<span className={layoutStyles.preview_badge_text}>v3</span>
+										<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-3 py-0.5'>
+											<span className='font-mono text-[12px] text-text-secondary'>v3</span>
 										</div>
 									</div>
 									{renderGroupedEndpoints(v3Endpoints)}
@@ -364,10 +369,10 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 
 							{v2Endpoints.length > 0 && (
 								<>
-									<div className={layoutStyles.preview_header}>
+									<div className='flex items-center justify-between'>
 										<h3 className={apiStyles.preview_title}>{title}</h3>
-										<div className={layoutStyles.preview_badge}>
-											<span className={layoutStyles.preview_badge_text}>v2</span>
+										<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-3 py-0.5'>
+											<span className='font-mono text-[12px] text-text-secondary'>v2</span>
 										</div>
 									</div>
 									{renderGroupedEndpoints(v2Endpoints)}
@@ -376,10 +381,10 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 
 							{v1Endpoints.length > 0 && (
 								<>
-									<div className={layoutStyles.preview_header}>
+									<div className='flex items-center justify-between'>
 										<h3 className={apiStyles.preview_title} />
-										<div className={layoutStyles.preview_badge}>
-											<span className={layoutStyles.preview_badge_text}>v1</span>
+										<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-3 py-0.5'>
+											<span className='font-mono text-[12px] text-text-secondary'>v1</span>
 										</div>
 									</div>
 									{renderGroupedEndpoints(v1Endpoints)}
@@ -388,10 +393,10 @@ export function ApiSectionBase({ left, right, endpoints, title }: ApiSectionBase
 
 							{legacyEndpoints.length > 0 && (
 								<>
-									<div className={layoutStyles.preview_header}>
+									<div className='flex items-center justify-between'>
 										<h3 className={apiStyles.preview_title} />
-										<div className={layoutStyles.preview_badge}>
-											<span className={layoutStyles.preview_badge_text}>v0</span>
+										<div className='inline-flex items-center rounded-full border border-border bg-bg-elevated px-3 py-0.5'>
+											<span className='font-mono text-[12px] text-text-secondary'>v0</span>
 										</div>
 									</div>
 									{renderGroupedEndpoints(legacyEndpoints)}

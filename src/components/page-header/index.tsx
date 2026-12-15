@@ -1,7 +1,4 @@
-'use client'
-
 import { type ReactNode } from 'react'
-import styles from './page-header.module.scss'
 
 interface PageHeaderProps {
 	title: string
@@ -11,16 +8,17 @@ interface PageHeaderProps {
 
 export default function PageHeader({ title, subtitle, rightSlot }: PageHeaderProps) {
 	return (
-		<section id='configs-header' className={styles.content_header}>
-			<div
-				className={`${styles.page_section_inner} ${styles.flex_container} ${styles.justify_between} ${styles.align_center}`}
-			>
-				<div className={styles.header_left}>
-					<h1 className={styles.title}>{title}</h1>
-					<p className={styles.title_tooltip}>{subtitle}</p>
+		<section className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pt-32 pb-8 sm:px-[var(--homepage-padding-inset)]'>
+			<div className='flex items-start justify-between gap-4'>
+				<div className='flex flex-col gap-2'>
+					<h1 className='text-[32px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[40px]'>
+						{title}
+					</h1>
+					<p className='max-w-[520px] text-[15px] leading-relaxed text-text-secondary'>
+						{subtitle}
+					</p>
 				</div>
-
-				{rightSlot && <div className={styles.header_right}>{rightSlot}</div>}
+				{rightSlot && <div className='flex shrink-0 items-center gap-2'>{rightSlot}</div>}
 			</div>
 		</section>
 	)

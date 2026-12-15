@@ -1,23 +1,17 @@
 import { type ReactNode } from 'react'
-import styles from './layout-panels.module.scss'
 
 interface PanelLayoutProps {
-	left?: ReactNode
-	right?: ReactNode
-	className?: string
+  left?: ReactNode
+  right?: ReactNode
 }
 
-export function PanelLayout({ left, right, className }: PanelLayoutProps) {
-	const rootClassName = className ? `${styles.panel} ${className}` : styles.panel
-
-	return (
-		<section className={styles.wrapper_section_page}>
-			<div className={rootClassName}>
-				<div className={styles.wrapper_panel_left_side}>
-					<div className={styles.panel_left_side}>{left}</div>
-				</div>
-				<div className={styles.panel_right_side}>{right}</div>
-			</div>
-		</section>
-	)
+export function PanelLayout({ left, right }: PanelLayoutProps) {
+  return (
+    <div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
+      <div className='grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]'>
+        <aside className='flex flex-col gap-4'>{left}</aside>
+        <div className='min-w-0'>{right}</div>
+      </div>
+    </div>
+  )
 }

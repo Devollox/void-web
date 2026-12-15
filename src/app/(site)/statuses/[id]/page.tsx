@@ -1,15 +1,8 @@
+import { ItemDetails } from '@/components/item-details'
 import Page from '@/components/page'
-import PageHeader from '@components/page-header'
 import type { Metadata } from 'next'
-import { StatusDetailsClient } from './details-client'
 
-type Params = {
-	id: string
-}
-
-type Props = {
-	params: Promise<Params> | Params
-}
+type Props = { params: Promise<{ id: string }> | { id: string } }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
 	const { id } = await props.params
@@ -18,27 +11,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 		title: 'Status details',
 		description: 'Inspect and use a community Void Presence Discord custom status preset.',
 		openGraph: {
-			title: 'Void Presence - Status details',
+			title: 'Status details',
 			description: 'Inspect and use a community Void Presence Discord custom status preset.',
-			url: `/status/${id}`,
+			url: `/statuses/${id}`,
 		},
-		alternates: {
-			canonical: '/status/${id}',
-		},
+		alternates: { canonical: `/statuses/${id}` },
 	}
 }
 
 export default async function StatusDetailsPage(props: Props) {
 	const { id } = await props.params
-	const previewTick = 0
 
 	return (
 		<Page>
-			<PageHeader
-				title='Pick a Status!'
-				subtitle='Browse community custom Discord status presets'
-			/>
-			<StatusDetailsClient statusId={id} initialPreviewTick={previewTick} />
+			<ItemDetails kind='status' itemId={id} />
 		</Page>
 	)
 }

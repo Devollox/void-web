@@ -343,12 +343,16 @@ export function StatusClient({
 				placeholder='Search statuses…'
 				count={sortedStatuses.length}
 			/>
-			<StatusesGrid
-				configs={sortedStatuses}
-				loading={loadingFirst && !statuses.length}
-				hasMore={hasMore}
-				loadingMore={loadingMore}
-			/>
+
+			<div className='-mx-5 w-auto sm:-mx-[var(--homepage-padding-inset)]'>
+				<StatusesGrid
+					configs={sortedStatuses}
+					loading={loadingFirst && !statuses.length}
+					hasMore={hasMore}
+					loadingMore={loadingMore}
+				/>
+			</div>
+
 			<div ref={sentinelRef} className='h-px' />
 		</div>
 	)

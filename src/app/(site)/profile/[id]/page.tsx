@@ -1,8 +1,7 @@
 import { leftNotFound, rightNotFound } from '@/app/not-found'
+import Page from '@/components/page'
 import { type AuthorConfigsResponse } from '@/services/firebase'
 import { auth } from '@api/auth/[...nextauth]/route'
-import Footer from '@components/footer'
-import Page from '@/components/page'
 import PageHeader from '@components/page-header'
 import { PanelLayout } from '@components/panel-layout'
 import { default as styles } from '../../download/download.module.scss'
@@ -47,7 +46,6 @@ export default async function ProfilePage(props: Props) {
 					right={rightNotFound}
 					className={styles.not_found_panel}
 				/>
-				<Footer />
 			</Page>
 		)
 	}
@@ -66,7 +64,6 @@ export default async function ProfilePage(props: Props) {
 				profileTag={normalizedTag}
 				username={username}
 			/>
-			<Footer />
 		</Page>
 	)
 }

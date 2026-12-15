@@ -1,11 +1,10 @@
 'use client'
 
 import type { Config } from '@/services/firebase'
-import RpcPreview from '@components/rpc-preview/rpc-user'
+import { Check, Copy, ExternalLink, LogOut, Zap } from 'lucide-react'
 import type { Session } from 'next-auth'
 import { signOut } from 'next-auth/react'
-import { useEffect, useState } from 'react'
-import styles from './profile-details.module.scss'
+import { useState } from 'react'
 import { normalizeTag } from './save-user-on-mount'
 
 type Props = {
@@ -15,45 +14,12 @@ type Props = {
 	lastConfig: Config | null
 }
 
-function getNextTick(prev: number) {
-	return prev + 1
-}
-
 export function ProfileDetailsClient({ user, lastConfig, authorID }: Props) {
 	const [copied, setCopied] = useState(false)
-	const [previewTick, setPreviewTick] = useState(0)
-
-	useEffect(() => {
-		const interval = setInterval(() => {
-			setPreviewTick(prev => getNextTick(prev))
-		}, 3000)
-
-		return () => {
-			clearInterval(interval)
-		}
-	}, [])
-
-	const configData: any = lastConfig?.configData
-	const cycles = configData?.cycles?.length ? configData.cycles : [{ details: '', state: '' }]
-	const images = configData?.imageCycles?.length ? configData.imageCycles : [{ largeImage: '' }]
-	const buttonsList = configData?.buttonPairs?.length
-		? configData.buttonPairs
-		: [{ label1: '', url1: '' }]
-
-	const maxLen = Math.max(cycles.length || 1, images.length || 1, buttonsList.length || 1)
-	const localIndex = maxLen ? previewTick % maxLen : 0
-
-	const cycleIndex = localIndex % cycles.length
-	const imageIndex = localIndex % images.length
-	const buttonIndex = localIndex % buttonsList.length
-
-	const firstCycle = cycles[cycleIndex]
-	const firstImage = images[imageIndex]
-	const firstButtons = buttonsList[buttonIndex]
-	const avatarSrc = lastConfig?.authorAvatar || '/logo.png'
 
 	const handleCopyUserId = async () => {
 		if (!user?.id) return
+
 		try {
 			await navigator.clipboard.writeText(String(user.id))
 			setCopied(true)
@@ -61,105 +27,86 @@ export function ProfileDetailsClient({ user, lastConfig, authorID }: Props) {
 		} catch {}
 	}
 
+	const tag = normalizeTag(user.id ?? '') || '0001'
+
 	return (
-		<section id='addon-details' className={styles.page_section}>
-			<div className={styles.theme_view_panel}>
-				<img
-					key={firstImage.largeImage || null}
-					src={firstImage.largeImage || undefined}
-					className={styles.addon_backdrop}
-					alt=''
-				/>
+		<div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr_272px]'>
+			<div className='flex flex-col gap-4'>
+				<div className='flex items-center gap-3'>
+					{user.image && (
+						<img
+							src={user.image}
+							alt=''
+							width={48}
+							height={48}
+							className='size-12 rounded-full border border-border object-cover'
+						/>
+					)}
+					<div>
+						<div className='text-[16px] font-semibold text-text-primary'>{user.name || 'User'}</div>
+						<div className='font-mono text-[12px] text-text-muted'>#{tag}</div>
+					</div>
+				</div>
 
-				<div>
-					<div className={styles.addon_splitview_container}>
-						<div className={styles.addon_details_right_column}>
-							<div className={styles.addon_details_segment}>
-								<a href='/' className={styles.back_link}>
-									← Back to Home
-								</a>
-								<h1 className={styles.title}>{user.name || 'Your profile'}</h1>
-								<div className={styles.title_description}>
-									<strong>Email: </strong>
-									{user.email || 'No email linked'}
-								</div>
-								<section className={styles.addon_actions}>
-									<div className={styles.btn_container}>
-										<a
-											href='/download'
-											className={`${styles.download_btn_primary} ${styles.back_download_btn_primary}`}
-										>
-											Download Void Presence
-										</a>
-									</div>
-								</section>
-							</div>
-						</div>
-
-						<div className={styles.addon_details_middle_column}>
-							<div className={styles.rpc_card_preview}>
-								{lastConfig && configData ? (
-									<RpcPreview
-										discriminator={`#${normalizeTag(user.id ?? '') || '0001'}`}
-										username={user.name || 'User'}
-										avatarSrc={avatarSrc}
-										currentCycle={firstCycle}
-										currentImage={firstImage}
-										currentButtons={firstButtons}
-										currentIndex={localIndex}
-										config={configData}
-									/>
-								) : (
-									<div className={styles.skel_rpc} />
-								)}
-							</div>
-						</div>
-
-						<div className={styles.addon_details_middle_column}>
-							<div className={styles.actions_panel}>
-								<h2 className={styles.actions_title}>Profile actions</h2>
-								<p className={styles.actions_subtitle}>Manage your account and configs.</p>
-								<div className={styles.actions_buttons}>
-									<a href='/configs' className={styles.action_btn_primary}>
-										<span>View all configs</span>
-										<span className={styles.action_btn_hint}>community list</span>
-									</a>
-									<a
-										href={`voidpresence://auth?authorId=${encodeURIComponent(
-											String(authorID)
-										)}&name=${encodeURIComponent(user.name || '')}&provider=${encodeURIComponent(
-											user.provider || ''
-										)}&avatar=${encodeURIComponent(user.image || '')}`}
-										className={styles.action_btn_primary}
-										rel='noreferrer'
-									>
-										<span>Use this author ID in app</span>
-										<span className={styles.action_btn_hint}>open app and connect profile</span>
-									</a>
-									<button
-										type='button'
-										className={styles.action_btn_secondary}
-										onClick={handleCopyUserId}
-									>
-										<span>{copied ? 'Copied' : 'Copy author ID'}</span>
-										<span className={styles.action_btn_hint}>
-											{copied ? 'success' : 'to clipboard'}
-										</span>
-									</button>
-									<button
-										type='button'
-										className={styles.action_btn_secondary}
-										onClick={() => signOut({ callbackUrl: '/' })}
-									>
-										<span>Sign out</span>
-										<span className={styles.action_btn_hint}>end session</span>
-									</button>
-								</div>
-							</div>
-						</div>
+				<div className='divide-y divide-border rounded-xl border border-border bg-bg-secondary'>
+					<div className='flex items-center justify-between px-4 py-3'>
+						<span className='text-[13px] text-text-tertiary'>Email</span>
+						<span className='text-[13px] text-text-secondary'>{user.email || '—'}</span>
+					</div>
+					<div className='flex items-center justify-between px-4 py-3'>
+						<span className='text-[13px] text-text-tertiary'>Provider</span>
+						<span className='font-mono text-[13px] text-text-secondary'>
+							{user.provider || '—'}
+						</span>
+					</div>
+					<div className='flex items-center justify-between px-4 py-3'>
+						<span className='text-[13px] text-text-tertiary'>Author ID</span>
+						<span className='font-mono text-[13px] text-text-secondary'>{String(authorID)}</span>
 					</div>
 				</div>
 			</div>
-		</section>
+
+			<aside className='flex flex-col gap-2'>
+				<a
+					href={`voidpresence://auth?authorId=${encodeURIComponent(String(authorID))}&name=${encodeURIComponent(user.name || '')}&provider=${encodeURIComponent(user.provider || '')}&avatar=${encodeURIComponent(user.image || '')}`}
+					className='inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#e5e5e6] px-4 text-[13px] font-semibold text-[#09090a] transition-colors hover:bg-white'
+				>
+					<Zap size={13} />
+					Connect in app
+				</a>
+
+				<button
+					type='button'
+					onClick={handleCopyUserId}
+					className='group inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-[13px] font-medium text-text-secondary transition-all hover:bg-bg-tertiary hover:text-text'
+				>
+					<span>{copied ? 'Copied!' : 'Copy author ID'}</span>
+					{copied ? (
+						<Check size={13} className='text-[var(--color-green)]' />
+					) : (
+						<Copy size={13} className='text-text-muted' />
+					)}
+				</button>
+
+				<a
+					href='/download'
+					className='inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-[13px] font-medium text-text-secondary transition-all hover:bg-bg-tertiary hover:text-text'
+				>
+					<span>Download app</span>
+					<ExternalLink size={13} className='text-text-muted' />
+				</a>
+
+				<div className='h-px bg-border' />
+
+				<button
+					type='button'
+					onClick={() => signOut({ callbackUrl: '/' })}
+					className='inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[color-mix(in_srgb,var(--color-red)_25%,transparent)] bg-bg-secondary px-3 text-[13px] font-medium text-[var(--color-red)] transition-all hover:bg-[color-mix(in_srgb,var(--color-red)_6%,var(--color-bg-secondary))]'
+				>
+					<span>Sign out</span>
+					<LogOut size={13} />
+				</button>
+			</aside>
+		</div>
 	)
 }

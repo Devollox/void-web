@@ -1,7 +1,6 @@
-import { type Config } from '@/services/firebase'
-import Footer from '@components/footer'
 import Page from '@/components/page'
 import { PageHero } from '@/components/ui/page-hero'
+import { type Config } from '@/services/firebase'
 import { ConfigsClient } from './presence-client'
 
 type Props = {
@@ -11,7 +10,12 @@ type Props = {
 	initialLimit: number
 }
 
-export function ConfigsSection({ initialSearchTerm, initialConfigs, initialTotal, initialLimit }: Props) {
+export function ConfigsSection({
+	initialSearchTerm,
+	initialConfigs,
+	initialTotal,
+	initialLimit,
+}: Props) {
 	return (
 		<Page>
 			<PageHero
@@ -24,7 +28,6 @@ export function ConfigsSection({ initialSearchTerm, initialConfigs, initialTotal
 				initialTotal={initialTotal}
 				initialLimit={initialLimit}
 			/>
-			<Footer />
 		</Page>
 	)
 }
