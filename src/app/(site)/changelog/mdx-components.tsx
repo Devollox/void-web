@@ -64,6 +64,19 @@ function A({ children, href }: { children?: React.ReactNode; href?: string }) {
 	)
 }
 
+function Img({ src, alt }: React.ImgHTMLAttributes<HTMLImageElement>) {
+	return (
+		<span className='my-6 block max-w-full overflow-hidden rounded-xl border border-border bg-bg-elevated'>
+			<img
+				src={src}
+				alt={alt ?? ''}
+				loading='lazy'
+				className='max-h-[350px] w-full object-cover object-top'
+			/>
+		</span>
+	)
+}
+
 export function getChangelogMDXComponents(): MDXComponents {
 	return {
 		h2: H2,
@@ -75,5 +88,6 @@ export function getChangelogMDXComponents(): MDXComponents {
 		code: InlineCode,
 		pre: Pre,
 		a: A,
+		img: Img,
 	}
 }
