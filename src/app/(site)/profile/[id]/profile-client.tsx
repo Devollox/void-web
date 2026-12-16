@@ -1,12 +1,11 @@
 'use client'
 
 import { PresenceGrid, StatusesGrid } from '@/components/card-grid'
+import { SearchBar } from '@/components/ui/search-bar'
 import { db, type AuthorConfigsResponse, type Config, type Status } from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
-import { Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { filterConfigs } from '../profile-configs-client'
-import styles from './profile.module.scss'
 
 type Props = {
 	presenceConfigs: Config[]
@@ -15,47 +14,14 @@ type Props = {
 	username: string
 }
 
-function sortConfigs(configs: Config[]) {
-	return [...configs].sort((a, b) => {
-		const aDownloads =
-			typeof a.downloads === 'number' ? a.downloads : parseInt(String(a.downloads ?? '0')) || 0
-		const bDownloads =
-			typeof b.downloads === 'number' ? b.downloads : parseInt(String(b.downloads ?? '0')) || 0
-
-		return bDownloads - aDownloads
-	})
-}
-
-function filterStatuses(statuses: Status[], searchTerm: string) {
-	const term = searchTerm.toLowerCase()
-
-	if (!term) return statuses
-
-	return statuses.filter(
-		status =>
-			status.title.toLowerCase().includes(term) ||
-			status.author.toLowerCase().includes(term) ||
-			status.description.toLowerCase().includes(term)
-	)
-}
-
-function sortStatuses(statuses: Status[]) {
-	return [...statuses].sort((a, b) => {
-		const aDownloads =
-			typeof a.downloads === 'number' ? a.downloads : parseInt(String(a.downloads ?? '0')) || 0
-		const bDownloads =
-			typeof b.downloads === 'number' ? b.downloads : parseInt(String(b.downloads ?? '0')) || 0
-
-		return bDownloads - aDownloads
-	})
+function sortByDownloads<T extends { downloads: number }>(arr: T[]): T[] {
+	return [...arr].sort((a, b) => (b.downloads || 0) - (a.downloads || 0))
 }
 
 export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, username }: Props) {
 	const [searchTerm, setSearchTerm] = useState('')
-
 	const [liveConfigs, setLiveConfigs] = useState<Config[]>(presenceConfigs)
 	const [liveStatuses, setLiveStatuses] = useState<Status[]>(statusConfigs)
-
 	const liveConfigsRef = useRef<Config[]>(presenceConfigs)
 	const liveStatusesRef = useRef<Status[]>(statusConfigs)
 	const lastFetchTsRef = useRef<number>(0)
@@ -68,68 +34,34 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 	useEffect(() => {
 		let cancelled = false
 
-		const refetchAuthorConfigs = async (
-			configId?: string,
-			type?: 'presence_download' | 'status_download'
-		) => {
+		const refetch = async (configId?: string, type?: 'presence_download' | 'status_download') => {
 			const now = Date.now()
 
-			if (now - lastFetchTsRef.current < 250) {
-				return
-			}
+			if (now - lastFetchTsRef.current < 250) return
 
 			lastFetchTsRef.current = now
 
 			try {
-				const params = new URLSearchParams({
-					username,
-					tag: profileTag,
-				})
+				const params = new URLSearchParams({ username, tag: profileTag })
 
-				if (configId) {
-					params.set('configId', configId)
-				}
+				if (configId) params.set('configId', configId)
 
 				const res = await fetch(`/api/v1/authors/resolve?${params.toString()}`, {
-					method: 'GET',
 					cache: 'no-store',
-					headers: { 'Content-Type': 'application/json' },
 				})
 
-				if (!res.ok) return
+				if (!res.ok || cancelled) return
 
 				const next = (await res.json()) as AuthorConfigsResponse
 
-				if (cancelled) return
-
 				if (configId && type === 'presence_download') {
-					const nextPresence = next.presenceConfigs || []
-
-					if (nextPresence.length === 0) {
-						return
-					}
-
-					setLiveConfigs(prev => {
-						const without = prev.filter(c => c.id !== configId)
-
-						return [...without, ...nextPresence]
-					})
+					setLiveConfigs(prev => [...prev.filter(c => c.id !== configId), ...next.presenceConfigs])
 
 					return
 				}
 
 				if (configId && type === 'status_download') {
-					const nextStatuses = next.statusConfigs || []
-
-					if (nextStatuses.length === 0) {
-						return
-					}
-
-					setLiveStatuses(prev => {
-						const without = prev.filter(s => s.id !== configId)
-
-						return [...without, ...nextStatuses]
-					})
+					setLiveStatuses(prev => [...prev.filter(s => s.id !== configId), ...next.statusConfigs])
 
 					return
 				}
@@ -139,57 +71,25 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 			} catch {}
 		}
 
-		const activityRef = ref(db, 'activity')
-		const unsubscribe = onValue(activityRef, snapshot => {
+		const unsubscribe = onValue(ref(db, 'activity'), snapshot => {
 			if (cancelled) return
 
-			const val = snapshot.val() as {
-				configs?: { ts: number; kind: string; configId: string; type: 'presence' | 'status' }
-				downloads?: {
-					ts: number
-					kind: string
-					configId: string
-					type: 'presence_download' | 'status_download'
-					downloads: number
-				}
-				profiles?: { ts: number; kind: string; configId?: string }
-			} | null
+			const val = snapshot.val() as any
 
 			if (!val) return
 
 			const now = Date.now()
-
-			const configsPing = val.configs
-			const downloadsPing = val.downloads
-			const profilesPing = val.profiles
-
 			const isFresh = (ts?: number) => typeof ts === 'number' && now - ts <= 10000
-
 			const configId =
-				configsPing?.configId || downloadsPing?.configId || profilesPing?.configId || undefined
-			const type = downloadsPing?.type || undefined
+				val.configs?.configId || val.downloads?.configId || val.profiles?.configId || undefined
+			const type = val.downloads?.type
 
-			const belongsToUser =
-				!!configId &&
-				(liveConfigsRef.current.some(c => c.id === configId) ||
-					liveStatusesRef.current.some(s => s.id === configId))
-
-			const shouldHandleDownloads =
-				downloadsPing && isFresh(downloadsPing.ts) && !!configId && belongsToUser
-			const shouldHandleConfigs = configsPing && isFresh(configsPing.ts) && !!configId
-			const shouldHandleProfiles = profilesPing && isFresh(profilesPing.ts)
-
-			if (!shouldHandleDownloads && !shouldHandleConfigs && !shouldHandleProfiles) {
+			if (!isFresh(val.configs?.ts) && !isFresh(val.downloads?.ts) && !isFresh(val.profiles?.ts))
 				return
-			}
 
-			if (configId && type === 'presence_download') {
-				refetchAuthorConfigs(configId, 'presence_download')
-			} else if (configId && type === 'status_download') {
-				refetchAuthorConfigs(configId, 'status_download')
-			} else {
-				refetchAuthorConfigs()
-			}
+			if (configId && type === 'presence_download') refetch(configId, 'presence_download')
+			else if (configId && type === 'status_download') refetch(configId, 'status_download')
+			else refetch()
 		})
 
 		return () => {
@@ -199,56 +99,47 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 	}, [username, profileTag])
 
 	const filteredConfigs = useMemo(
-		() => filterConfigs(liveConfigs, searchTerm),
+		() => sortByDownloads(filterConfigs(liveConfigs, searchTerm)),
 		[liveConfigs, searchTerm]
 	)
-	const sortedConfigs = useMemo(() => sortConfigs(filteredConfigs), [filteredConfigs])
-
 	const filteredStatuses = useMemo(
-		() => filterStatuses(liveStatuses, searchTerm),
+		() => sortByDownloads(filterConfigs(liveStatuses, searchTerm)),
 		[liveStatuses, searchTerm]
 	)
-	const sortedStatuses = useMemo(() => sortStatuses(filteredStatuses), [filteredStatuses])
+
+	const totalCount = filteredConfigs.length + filteredStatuses.length
 
 	return (
-		<section className={styles.section_profile_panel}>
-			<div className={styles.profile_container}>
-				<div className={styles.themes_left_side}>
-					<form className={styles.search_container} onSubmit={e => e.preventDefault()}>
-						<Search className={styles.search_icon} />
-						<input
-							className={styles.search}
-							type='text'
-							placeholder='Search by title or description...'
-							name='q'
-							value={searchTerm}
-							onChange={e => setSearchTerm(e.target.value)}
-						/>
-						{searchTerm && (
-							<button
-								type='button'
-								className={styles.search_clear_btn}
-								onClick={() => setSearchTerm('')}
-							>
-								<X size={16} />
-							</button>
-						)}
-					</form>
+		<div>
+			<SearchBar
+				value={searchTerm}
+				onChange={setSearchTerm}
+				placeholder='Search configs…'
+				count={searchTerm ? totalCount : undefined}
+				countLabel='found'
+			/>
 
-					<div className={styles.stats_summary}>
-						<span>{sortedConfigs.length} presence found</span>
-					</div>
-					<div className={styles.stats_summary}>
-						<span>{sortedStatuses.length} statuses found</span>
-					</div>
+			<div>
+				<div className='mb-4 flex items-center gap-3'>
+					<p className='text-[11px] font-semibold tracking-widest text-text-muted uppercase'>
+						Presences
+					</p>
+					<span className='text-[13px] text-text-tertiary'>{filteredConfigs.length}</span>
 				</div>
-
-				<div className={styles.themes_right_side}>
-					<PresenceGrid configs={sortedConfigs} loading={false} allowDelete={false} />
-					<div style={{ marginTop: '20px' }} />
-					<StatusesGrid configs={sortedStatuses} loading={false} allowDelete={false} />
-				</div>
+				<PresenceGrid configs={filteredConfigs} loading={false} allowDelete={false} />
 			</div>
-		</section>
+
+			<div className='my-10 h-px bg-border' />
+
+			<div>
+				<div className='mb-4 flex items-center gap-3'>
+					<p className='text-[11px] font-semibold tracking-widest text-text-muted uppercase'>
+						Statuses
+					</p>
+					<span className='text-[13px] text-text-tertiary'>{filteredStatuses.length}</span>
+				</div>
+				<StatusesGrid configs={filteredStatuses} loading={false} allowDelete={false} />
+			</div>
+		</div>
 	)
 }

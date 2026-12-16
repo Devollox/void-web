@@ -4,6 +4,7 @@ import Header from './navbar'
 
 type PageProps = {
 	children?: ReactNode
+	isApiHost?: boolean
 }
 
 export default async function Page({ children }: PageProps) {

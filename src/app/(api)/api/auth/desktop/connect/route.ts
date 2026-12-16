@@ -110,5 +110,8 @@ export async function GET(request: NextRequest) {
 	callbackUrl.searchParams.set('ticket', ticket)
 	callbackUrl.searchParams.set('state', state)
 
-	return NextResponse.redirect(callbackUrl)
+	const successUrl = new URL('/desktop/connect/success', request.nextUrl.origin)
+	successUrl.searchParams.set('callback', callbackUrl.toString())
+
+	return NextResponse.redirect(successUrl)
 }

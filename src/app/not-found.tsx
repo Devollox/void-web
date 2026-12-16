@@ -1,6 +1,5 @@
 import Page from '@/components/page'
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
 
 export const metadata: Metadata = {
 	title: 'Page not found',
@@ -16,10 +15,5 @@ export const metadata: Metadata = {
 }
 
 export default async function NotFound() {
-	const headersList = await headers()
-	const host = headersList.get('x-forwarded-host') ?? headersList.get('host') ?? ''
-
-	const isApiHost = host.startsWith('api.')
-
 	return <Page />
 }

@@ -72,12 +72,12 @@ On every presence tick the engine runs two passes:
 
 This creates a natural fallback chain. Example with all three builtins enabled:
 
-| Situation | What Discord shows |
-| --- | --- |
-| Music playing | `smtc` payload (track title, artist, progress bar) |
-| Music paused, hardware on | `hardware` payload (CPU/GPU/RAM stats) |
-| Neither active | `default` payload (your text cycles) |
-| All return null | Presence cleared |
+| Situation                 | What Discord shows                                 |
+| ------------------------- | -------------------------------------------------- |
+| Music playing             | `smtc` payload (track title, artist, progress bar) |
+| Music paused, hardware on | `hardware` payload (CPU/GPU/RAM stats)             |
+| Neither active            | `default` payload (your text cycles)               |
+| All return null           | Presence cleared                                   |
 
 ## Writing a plugin for your own data source
 
@@ -92,43 +92,53 @@ let _cb = null
 let _payload = null
 
 function getCurrentBranch() {
-  try {
-    return execSync('git -C C:/projects/my-repo rev-parse --abbrev-ref HEAD', {
-      encoding: 'utf-8',
-    }).trim()
-  } catch {
-    return null
-  }
+	try {
+		return execSync('git -C C:/projects/my-repo rev-parse --abbrev-ref HEAD', {
+			encoding: 'utf-8',
+		}).trim()
+	} catch {
+		return null
+	}
 }
 
 module.exports = {
-  id: 'now-coding',
-  nameKey: 'Now Coding',
-  version: '1.0.0',
-  builtin: false,
-  priority: 80,       // beats smtc and hardware
-  locked: false,
-  exclusive: false,
-  controls: [],
+	id: 'now-coding',
+	nameKey: 'Now Coding',
+	version: '1.0.0',
+	builtin: false,
+	priority: 80, // beats smtc and hardware
+	locked: false,
+	exclusive: false,
+	controls: [],
 
-  start() {
-    _timer = setInterval(() => {
-      const branch = getCurrentBranch()
-      _payload = branch
-        ? { source: 'now-coding', details: 'Coding', state: branch, activityType: 'playing', priority: 80 }
-        : null
-      _cb?.()
-    }, 10_000)
-  },
+	start() {
+		_timer = setInterval(() => {
+			const branch = getCurrentBranch()
+			_payload = branch
+				? {
+						source: 'now-coding',
+						details: 'Coding',
+						state: branch,
+						activityType: 'playing',
+						priority: 80,
+					}
+				: null
+			_cb?.()
+		}, 10_000)
+	},
 
-  stop() {
-    clearInterval(_timer)
-    _timer = null
-    _payload = null
-  },
+	stop() {
+		clearInterval(_timer)
+		_timer = null
+		_payload = null
+	},
 
-  onUpdate(cb) { _cb = cb },
-  getPayload() { return _payload },
+	onUpdate(cb) {
+		_cb = cb
+	},
+	getPayload() {
+		return _payload
+	},
 }
 ```
 

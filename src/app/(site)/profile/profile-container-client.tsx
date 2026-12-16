@@ -16,14 +16,7 @@ type Props = {
 }
 
 type AuthorConfigsResponse = {
-	user: {
-		id: string
-		name: string | null
-		avatar: string | null
-		provider: string | null
-		createdAt: number | null
-		lastSeen: number | null
-	} | null
+	user: any | null
 	presenceConfigs: Config[]
 	statusConfigs: Status[]
 }
@@ -44,15 +37,19 @@ export function ProfileContainerClient({
 
 		const fetchConfigs = async () => {
 			if (cancelled) return
+
 			try {
 				const res = await fetch(`/api/v1/authors/${encodeURIComponent(String(userId))}/configs`, {
 					method: 'GET',
 					cache: 'no-store',
-					headers: { 'Content-Type': 'application/json' },
 				})
+
 				if (!res.ok) return
+
 				const next = (await res.json()) as AuthorConfigsResponse
+
 				if (cancelled) return
+
 				setConfigs(next.presenceConfigs || [])
 				setStatuses(next.statusConfigs || [])
 				setLoaded(true)
@@ -62,31 +59,18 @@ export function ProfileContainerClient({
 		const activityRef = ref(db, 'activity')
 		const unsubscribe = onValue(activityRef, snapshot => {
 			if (cancelled) return
-			const val = snapshot.val() as {
-				configs?: { ts: number; kind: string; configId: string; type: string }
-				downloads?: { ts: number; kind: string; configId: string; downloads: number }
-				profiles?: { ts: number; kind: string; configId?: string }
-			} | null
+
+			const val = snapshot.val() as any
 
 			if (!val) return
 
 			const now = Date.now()
+			const shouldHandle =
+				(val.configs && now - val.configs.ts <= 10000) ||
+				(val.downloads && now - val.downloads.ts <= 10000) ||
+				(val.profiles && now - val.profiles.ts <= 10000)
 
-			const configsPing = val.configs
-			const downloadsPing = val.downloads
-			const profilesPing = val.profiles
-
-			const shouldHandleConfigs =
-				configsPing && now - configsPing.ts <= 10000 && !!configsPing.configId
-			const shouldHandleDownloads =
-				downloadsPing && now - downloadsPing.ts <= 10000 && !!downloadsPing.configId
-			const shouldHandleProfiles = profilesPing && now - profilesPing.ts <= 10000
-
-			if (!shouldHandleConfigs && !shouldHandleDownloads && !shouldHandleProfiles) {
-				return
-			}
-
-			fetchConfigs()
+			if (shouldHandle) fetchConfigs()
 		})
 
 		return () => {
@@ -95,20 +79,20 @@ export function ProfileContainerClient({
 		}
 	}, [userId])
 
-	const lastConfig = useMemo<Config | null>(() => {
-		const last = configs.at(-1)
-		return last ?? null
-	}, [configs])
+	const lastConfig = useMemo<Config | null>(() => configs.at(-1) ?? null, [configs])
 
 	return (
-		<>
+		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
 			<ProfileDetailsClient
 				authorID={user.id}
 				user={user}
 				session={session}
 				lastConfig={lastConfig}
 			/>
-			<ProfileConfigsClient initialConfigs={configs} initialStatuses={statuses} loading={!loaded} />
-		</>
+
+			<div className='my-10 h-px bg-border' />
+
+			<ProfileConfigsClient configs={configs} statuses={statuses} loading={!loaded} />
+		</div>
 	)
 }
