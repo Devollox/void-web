@@ -180,7 +180,7 @@ export function SignInPageClient() {
 							key={p.id}
 							type='button'
 							onClick={() => void signIn(p.id, { redirectTo: getRedirectTo() })}
-							className='flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-bg-secondary text-[13px] font-medium text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary'
+							className='flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-bg-secondary text-[13px] font-medium text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary'
 						>
 							{p.icon}
 							{p.label}
