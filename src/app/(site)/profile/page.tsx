@@ -16,6 +16,7 @@ type AuthorConfigsResponse = {
 		id: string
 		name: string | null
 		avatar: string | null
+		tag: string | null
 		provider: string | null
 		createdAt: number | null
 		lastSeen: number | null
@@ -75,6 +76,7 @@ export default async function ProfilePage() {
 				user={user}
 				session={session}
 				userId={userId}
+				tag={configsData?.user?.tag ?? null}
 			/>
 		</Page>
 	)

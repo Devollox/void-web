@@ -9,6 +9,7 @@ async function checkWebhook() {
 			signal: AbortSignal.timeout(20000),
 			cache: 'no-store',
 		})
+
 		return res.ok
 	} catch {
 		return false
@@ -18,7 +19,9 @@ async function checkWebhook() {
 async function checkBot() {
 	try {
 		const heartbeat = await redis.get<number>('bot:heartbeat')
+
 		if (!heartbeat) return false
+
 		return Date.now() - heartbeat < 5 * 60 * 1000
 	} catch {
 		return false
@@ -31,6 +34,7 @@ function getDayKey(date: Date): string {
 
 export async function GET(req: NextRequest) {
 	const authHeader = req.headers.get('authorization')
+
 	if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
 		return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 	}

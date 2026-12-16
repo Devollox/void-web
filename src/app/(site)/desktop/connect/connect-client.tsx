@@ -115,12 +115,31 @@ function validateDeepLink(value: unknown, expectedState: string): string | null 
 }
 
 export default function DesktopConnect({ authorID, name, provider, avatar }: Props) {
-	const [isConnectPage, setIsConnectPage] = useState(false)
-	const [connection, setConnection] = useState<ConnectionParams | null>(null)
+	const [isConnectPage] = useState<boolean>(() => {
+		if (typeof window === 'undefined') return false
+
+		return new URLSearchParams(window.location.search).get('desktop') === 'connect'
+	})
+	const [connection] = useState<ConnectionParams | null>(() => {
+		if (typeof window === 'undefined') return null
+
+		const params = new URLSearchParams(window.location.search)
+
+		return params.get('desktop') === 'connect' ? readConnectionParams(params) : null
+	})
 	const [loading, setLoading] = useState(false)
 	const [attempted, setAttempted] = useState(false)
 	const [avatarFailed, setAvatarFailed] = useState(false)
-	const [error, setError] = useState('')
+	const [error, setError] = useState<string>(() => {
+		if (typeof window === 'undefined') return ''
+
+		const params = new URLSearchParams(window.location.search)
+		const isConnect = params.get('desktop') === 'connect'
+
+		return isConnect && !readConnectionParams(params)
+			? 'This connection link is invalid. Start login again from the desktop app.'
+			: ''
+	})
 	const [deepLink, setDeepLink] = useState('')
 	const [expiresAt, setExpiresAt] = useState(0)
 	const [attempt, setAttempt] = useState<PendingAttempt | null>(null)
@@ -137,31 +156,10 @@ export default function DesktopConnect({ authorID, name, provider, avatar }: Pro
 		provider?.toLowerCase() === 'discord' ? 'Discord' : provider?.trim() || 'Connected profile'
 
 	useEffect(() => {
-		const params = new URLSearchParams(window.location.search)
-		const isConnect = params.get('desktop') === 'connect'
-
-		setIsConnectPage(isConnect)
-
-		if (!isConnect) return
-
-		const binding = readConnectionParams(params)
-
-		setConnection(binding)
-
-		if (!binding) {
-			setError('This connection link is invalid. Start login again from the desktop app.')
-		}
-	}, [])
-
-	useEffect(() => {
 		return () => {
 			prepareControllerRef.current?.abort()
 		}
 	}, [])
-
-	useEffect(() => {
-		setAvatarFailed(false)
-	}, [avatarUrl])
 
 	useEffect(() => {
 		if (!deepLink || !expiresAt) return
@@ -309,8 +307,6 @@ export default function DesktopConnect({ authorID, name, provider, avatar }: Pro
 	useEffect(() => {
 		if (!connected) return
 
-		setCountdown(5)
-
 		const interval = window.setInterval(() => {
 			setCountdown(prev => {
 				if (prev <= 1) {
@@ -435,6 +431,7 @@ export default function DesktopConnect({ authorID, name, provider, avatar }: Pro
 						<div className='grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-bg-elevated text-[13px] font-semibold text-text-secondary'>
 							{avatarUrl && !avatarFailed ? (
 								<img
+									key={avatarUrl}
 									src={avatarUrl}
 									alt=''
 									referrerPolicy='no-referrer'

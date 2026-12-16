@@ -121,7 +121,7 @@ export function ConfigsClient({
 
 		const obs = new IntersectionObserver(
 			e => {
-				if (e[0]?.isIntersecting) loadMore()
+				if (e[0]?.isIntersecting) void loadMore()
 			},
 			{ rootMargin: '0px 0px 50% 0px', threshold: 0 }
 		)
@@ -215,20 +215,20 @@ export function ConfigsClient({
 			const inList = !!id && configsRef.current.some(c => c.id === id)
 
 			if (dp && fresh(dp.ts) && dp.kind === 'presence_download' && id && inList) {
-				refetchById(id)
+				void refetchById(id)
 
 				return
 			}
 
 			if (cp && fresh(cp.ts) && cp.kind === 'created' && cp.type === 'presence') {
-				refetchTop()
+				void refetchTop()
 
 				return
 			}
 
 			if (cp && fresh(cp.ts) && cp.kind === 'deleted' && cp.type === 'presence' && id) {
 				if (!inList) {
-					refetchTop()
+					void refetchTop()
 
 					return
 				}

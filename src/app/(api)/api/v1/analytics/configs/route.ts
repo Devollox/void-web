@@ -21,30 +21,39 @@ const db = admin.database()
 async function incrementDownloadsPresence(configId: string): Promise<{ downloads: number }> {
 	let newDownloads = 0
 	const downloadsRef = db.ref(`presence-configs/${configId}/downloads`)
+
 	await downloadsRef.transaction((current: any) => {
 		newDownloads = (Number(current) || 0) + 1
+
 		return newDownloads
 	})
+
 	return { downloads: newDownloads }
 }
 
 async function incrementDownloadsStatus(statusId: string): Promise<{ downloads: number }> {
 	let newDownloads = 0
 	const downloadsRef = db.ref(`status-configs/${statusId}/downloads`)
+
 	await downloadsRef.transaction((current: any) => {
 		newDownloads = (Number(current) || 0) + 1
+
 		return newDownloads
 	})
+
 	return { downloads: newDownloads }
 }
 
 async function incrementDownloadsPlugin(pluginId: string): Promise<{ downloads: number }> {
 	let newDownloads = 0
 	const downloadsRef = db.ref(`plugin-configs/${pluginId}/downloads`)
+
 	await downloadsRef.transaction((current: any) => {
 		newDownloads = (Number(current) || 0) + 1
+
 		return newDownloads
 	})
+
 	return { downloads: newDownloads }
 }
 
@@ -127,6 +136,7 @@ export async function POST(req: Request) {
 		return NextResponse.json({ ok: true })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
 	}
 }

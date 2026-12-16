@@ -37,6 +37,7 @@ async function fetchLatestReleaseFromGithub(app: GithubApp): Promise<LatestRelea
 
 	if (!res.ok) {
 		const body = await res.text().catch(() => '')
+
 		throw new Error(`Bad status from GitHub: ${res.status} ${res.statusText} ${body}`)
 	}
 
@@ -47,12 +48,14 @@ async function fetchLatestReleaseFromGithub(app: GithubApp): Promise<LatestRelea
 
 	if (Array.isArray(data.assets) && data.assets.length > 0) {
 		let selected = data.assets[0]
+
 		for (const a of data.assets) {
 			if (a.name.toLowerCase().endsWith('.exe')) {
 				selected = a
 				break
 			}
 		}
+
 		assetName = selected?.name ?? ''
 		downloadUrl = selected?.browser_download_url ?? ''
 	}
@@ -93,6 +96,7 @@ export async function POST(req: Request) {
 		return NextResponse.json(info, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
 	}
 }

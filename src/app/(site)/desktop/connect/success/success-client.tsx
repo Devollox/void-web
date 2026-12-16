@@ -16,8 +16,9 @@ export function SuccessClient() {
 			const url = new URL(callback)
 
 			if (url.protocol === 'http:' && url.hostname === '127.0.0.1') {
-				fetch(url.toString(), { mode: 'no-cors' }).catch(() => {})
-				setSent(true)
+				fetch(url.toString(), { mode: 'no-cors' })
+					.catch(() => {})
+					.finally(() => setSent(true))
 			}
 		} catch {}
 	}, [])

@@ -11,10 +11,11 @@ type Props = {
 	authorID: number | string
 	session: Session
 	lastConfig: Config | null
+	tag?: string | null
 }
 
-export function ProfileDetailsClient({ user }: Props) {
-	const tag = normalizeTag(user.id ?? '') || '0001'
+export function ProfileDetailsClient({ user, tag: tagProp }: Props) {
+	const tag = tagProp || normalizeTag(user.id ?? '') || '0001'
 
 	return (
 		<div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr_240px]'>

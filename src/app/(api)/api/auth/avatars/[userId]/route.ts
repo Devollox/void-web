@@ -16,6 +16,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		}
 
 		const userId = decryptUserId(decodeURIComponent(encryptedToken))
+
 		if (!userId) {
 			return NextResponse.redirect(new URL('/logo.png', req.url), 302)
 		}
@@ -27,14 +28,17 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 			try {
 				const parsed =
 					typeof cachedUserJson === 'object' ? cachedUserJson : JSON.parse(cachedUserJson)
+
 				realDiscordAvatarUrl = parsed?.rawAvatar || null
 			} catch {}
 		}
 
 		if (!realDiscordAvatarUrl) {
 			const snap = await db.ref(`users/${userId}`).get()
+
 			if (snap.exists()) {
 				const user = snap.val()
+
 				realDiscordAvatarUrl = user?.rawAvatar || user?.image || null
 			}
 		}

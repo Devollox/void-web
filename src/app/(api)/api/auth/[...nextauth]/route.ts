@@ -1,4 +1,4 @@
-import { makeInternalUid } from '@/lib/crypto'
+import { makeEmailUid, makeInternalUid } from '@/lib/crypto'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
 import { UpstashRedisAdapter } from '@auth/upstash-redis-adapter'
@@ -56,21 +56,39 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 				token.accessToken = (account as any).access_token
 				token.provider = account.provider
 
-				let providerUserId = ''
+				const email =
+					(user as any)?.email ||
+					(profile as any)?.email ||
+					(token.email as string | undefined) ||
+					null
 
-				if (account.provider === 'github') {
-					providerUserId = String((profile as any)?.id || user?.id || '')
-				} else if (account.provider === 'google') {
-					providerUserId = String((profile as any)?.sub || user?.id || '')
-				} else if (account.provider === 'steam') {
-					providerUserId = String((profile as any)?.steamid || user?.id || '')
-				} else if (account.provider === 'discord') {
-					providerUserId = String((profile as any)?.id || user?.id || '')
+				if (email) {
+					const emailUid = makeEmailUid(email)
+
+					const db = admin.database()
+					const indexSnap = await db.ref(`email-index/${emailUid}`).get()
+
+					if (indexSnap.exists()) {
+						token.id = String(indexSnap.val())
+					} else {
+						token.id = emailUid
+						await db.ref(`email-index/${emailUid}`).set(emailUid)
+					}
+				} else {
+					let providerUserId = ''
+
+					if (account.provider === 'github') {
+						providerUserId = String((profile as any)?.id || user?.id || '')
+					} else if (account.provider === 'google') {
+						providerUserId = String((profile as any)?.sub || user?.id || '')
+					} else if (account.provider === 'discord') {
+						providerUserId = String((profile as any)?.id || user?.id || '')
+					}
+
+					token.id = providerUserId
+						? makeInternalUid(account.provider, providerUserId.trim())
+						: String(user?.id || token.sub || '')
 				}
-
-				token.id = providerUserId
-					? makeInternalUid(account.provider, providerUserId.trim())
-					: String(user?.id || token.sub || '')
 			}
 
 			if (token.id) {

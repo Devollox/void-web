@@ -18,6 +18,7 @@ async function resolveAuthor(username: string, tag: string, configId?: string) {
 	}
 
 	const usersSnap = await db.ref('users').get()
+
 	if (!usersSnap.exists()) {
 		return NextResponse.json({ ok: false, error: 'NotFound' }, { status: 404 })
 	}
@@ -67,6 +68,7 @@ async function resolveAuthor(username: string, tag: string, configId?: string) {
 		const presenceConfigs = presenceSnaps
 			.map((snap, idx) => {
 				if (!snap.exists()) return null
+
 				const id = presenceIds[idx]
 				const raw = snap.val()
 
@@ -99,6 +101,7 @@ async function resolveAuthor(username: string, tag: string, configId?: string) {
 		const statusConfigs = statusSnaps
 			.map((snap, idx) => {
 				if (!snap.exists()) return null
+
 				const id = statusIds[idx]
 				const raw = snap.val()
 
@@ -195,6 +198,7 @@ export async function GET(req: Request) {
 	const username = searchParams.get('username') || ''
 	const tag = searchParams.get('tag') || ''
 	const configId = searchParams.get('configId') || undefined
+
 	return resolveAuthor(username, tag, configId)
 }
 
@@ -204,6 +208,7 @@ export async function POST(req: Request) {
 		const username = body?.username || ''
 		const tag = body?.tag || ''
 		const configId = body?.configId || undefined
+
 		return await resolveAuthor(username, tag, configId)
 	} catch {
 		return NextResponse.json({ ok: false, error: 'InvalidJSON' }, { status: 400 })

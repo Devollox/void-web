@@ -84,7 +84,7 @@ export function scanApiEndpoints(): ScannedEndpoint[] {
 		const version = (p: string) => {
 			const m = p.match(/^\/v(\d+)\//)
 
-			return m ? parseInt(m[1]) : -1
+			return m != null ? parseInt(m[1] ?? '0', 10) : -1
 		}
 
 		return version(b.path) - version(a.path) || a.path.localeCompare(b.path)

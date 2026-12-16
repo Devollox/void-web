@@ -87,9 +87,9 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 			if (!isFresh(val.configs?.ts) && !isFresh(val.downloads?.ts) && !isFresh(val.profiles?.ts))
 				return
 
-			if (configId && type === 'presence_download') refetch(configId, 'presence_download')
-			else if (configId && type === 'status_download') refetch(configId, 'status_download')
-			else refetch()
+			if (configId && type === 'presence_download') void refetch(configId, 'presence_download')
+			else if (configId && type === 'status_download') void refetch(configId, 'status_download')
+			else void refetch()
 		})
 
 		return () => {
@@ -129,7 +129,7 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 				<PresenceGrid configs={filteredConfigs} loading={false} allowDelete={false} />
 			</div>
 
-			<div className='my-10 h-px bg-border' />
+			<div className='my-8 h-px bg-border' />
 
 			<div>
 				<div className='mb-4 flex items-center gap-3'>

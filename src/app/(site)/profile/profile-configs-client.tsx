@@ -51,7 +51,7 @@ export function ProfileConfigsClient({
 
 	return (
 		<section>
-			<div className='mb-6 flex items-center justify-between gap-4'>
+			<div className='flex items-center justify-between gap-4'>
 				<SearchBar
 					value={searchTerm}
 					onChange={setSearchTerm}
@@ -76,7 +76,7 @@ export function ProfileConfigsClient({
 				/>
 			</div>
 
-			<div className='my-10 h-px bg-border' />
+			<div className='my-8 h-px bg-border' />
 
 			<div>
 				<div className='mb-4 flex items-center gap-3'>

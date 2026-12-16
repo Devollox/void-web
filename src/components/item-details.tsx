@@ -101,7 +101,8 @@ function DownloadJsonButton({ id, kind }: { id: string; kind: Kind }) {
 			const cd = res.headers.get('Content-Disposition') ?? ''
 			const star = /filename\*=UTF-8''([^;]+)/i.exec(cd)
 			const plain = /filename="?([^";]+)"?/i.exec(cd)
-			const fileName = star ? decodeURIComponent(star[1]) : (plain?.[1] ?? `${id}.json`)
+			const fileName =
+				star != null ? decodeURIComponent(star[1] ?? '') : (plain?.[1] ?? `${id}.json`)
 
 			const blob = await res.blob()
 			const url = URL.createObjectURL(blob)
@@ -400,7 +401,7 @@ export function ItemDetails({ kind, itemId }: Props) {
 			} catch {}
 		}
 
-		load()
+		void load()
 
 		const dlKind = kind === 'presence' ? 'presence_download' : 'status_download'
 		const unsub = onValue(ref(db, 'activity'), snapshot => {
@@ -432,7 +433,7 @@ export function ItemDetails({ kind, itemId }: Props) {
 				(cp && fresh(cp.ts) && cp.kind === 'created' && cp.type === kind) ||
 				(dp && fresh(dp.ts) && dp.kind === dlKind)
 			)
-				refetch()
+				void refetch()
 		})
 
 		const interval = setInterval(() => setTick(p => p + 1), 3000)
@@ -445,13 +446,15 @@ export function ItemDetails({ kind, itemId }: Props) {
 	}, [itemId, kind])
 
 	const isOwn = useMemo(() => {
-		if (!item || !session?.user?.id || !session.user.name) return false
+		if (!item || !session?.user?.id) return false
 
-		if ((item as any).isOwn === true) return true
+		const itemWithAuthorId = item as Config & { authorId?: string }
 
-		const tag = String(item.authorTag ?? '').padStart(4, '0')
+		if (itemWithAuthorId.authorId) {
+			return itemWithAuthorId.authorId === session.user.id
+		}
 
-		return session.user.id.startsWith(tag) && session.user.name === item.author
+		return session.user.name != null && session.user.name === item.author
 	}, [item, session?.user?.id, session?.user?.name])
 
 	const handleDelete = async () => {

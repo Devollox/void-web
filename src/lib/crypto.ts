@@ -45,7 +45,14 @@ export function decryptUserId(hash: string): string | null {
 
 const UID_SECRET = process.env.UID_SECRET!
 
-export function makeInternalUid(provider: string, providerUserId: string) {
+export function makeEmailUid(email: string): string {
+	return crypto
+		.createHmac('sha256', UID_SECRET)
+		.update(email.toLowerCase().trim())
+		.digest('hex')
+}
+
+export function makeInternalUid(provider: string, providerUserId: string): string {
 	return crypto
 		.createHmac('sha256', UID_SECRET)
 		.update(`${provider}:${providerUserId}`)

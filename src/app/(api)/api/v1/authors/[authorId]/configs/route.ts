@@ -29,6 +29,7 @@ function getClientIp(req: Request): string {
 	if (forwardedFor && forwardedFor.trim().length > 0) {
 		return forwardedFor.split(',')[0]?.trim() || '127.0.0.1'
 	}
+
 	return '127.0.0.1'
 }
 
@@ -37,12 +38,15 @@ async function checkRateLimit(ip: string) {
 	const blockKey = `rl:block:${ip}`
 
 	const isBlocked = await redis.get<number>(blockKey)
+
 	if (isBlocked) {
 		const ttl = await redis.ttl(blockKey)
+
 		return { blocked: true, remainingMs: ttl * 1000 }
 	}
 
 	const requests = await redis.incr(freqKey)
+
 	if (requests === 1) {
 		await redis.expire(freqKey, 1)
 	}
@@ -59,6 +63,7 @@ async function registerFail(ip: string) {
 	const blockKey = `rl:block:${ip}`
 
 	const fails = await redis.incr(failKey)
+
 	if (fails === 1) {
 		await redis.expire(failKey, 60)
 	}
@@ -97,6 +102,7 @@ async function loadAuthorConfigs(authorId: string) {
 	const presenceConfigs = presenceSnaps
 		.map((snap, idx) => {
 			if (!snap.exists()) return null
+
 			const id = presenceIds[idx]
 			const raw = snap.val()
 
@@ -130,8 +136,10 @@ async function loadAuthorConfigs(authorId: string) {
 	const statusConfigs = statusSnaps
 		.map((snap, idx) => {
 			if (!snap.exists()) return null
+
 			const id = statusIds[idx]
 			const raw = snap.val()
+
 			return {
 				id,
 				title: raw.title || 'Unnamed',
@@ -202,8 +210,10 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 
 	try {
 		const initial = await loadAuthorConfigs(authorId)
+
 		if (!initial) {
 			await registerFail(ip)
+
 			return NextResponse.json({
 				user: null,
 				presenceConfigs: [],
@@ -214,6 +224,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		return NextResponse.json(initial)
 	} catch (e: any) {
 		await registerFail(ip)
+
 		return NextResponse.json(
 			{ ok: false, error: 'InternalError', message: e?.message || String(e) },
 			{ status: 500 }

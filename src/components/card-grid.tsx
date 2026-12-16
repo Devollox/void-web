@@ -256,7 +256,7 @@ export function CardGrid({
 										type='button'
 										disabled={deletingId === item.id}
 										onClick={() => void handleDelete(item)}
-										className='ml-auto flex size-8 items-center justify-center rounded-lg border border-border bg-bg-elevated text-text-muted transition-colors hover:border-[color-mix(in_srgb,var(--color-red)_35%,transparent)] hover:text-[var(--color-red)] disabled:opacity-40'
+										className='ml-auto flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-bg-elevated text-text-muted transition-colors hover:border-[color-mix(in_srgb,var(--color-red)_35%,transparent)] hover:text-[var(--color-red)] disabled:opacity-40'
 									>
 										<Trash size={12} />
 									</button>

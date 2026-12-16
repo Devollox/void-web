@@ -19,13 +19,17 @@ const USER_CACHE_TTL = 60
 async function loadUser(authorId: string) {
 	const redisKey = `cache:user:${authorId}`
 	const cachedUserJson = await redis.get<string>(redisKey)
+
 	if (cachedUserJson) {
 		try {
 			return typeof cachedUserJson === 'object' ? cachedUserJson : JSON.parse(cachedUserJson)
 		} catch {}
 	}
+
 	const snap = await db.ref(`users/${authorId}`).get()
+
 	if (!snap.exists()) return null
+
 	const raw = snap.val()
 	const userData = {
 		name: raw.name ?? null,
@@ -35,7 +39,9 @@ async function loadUser(authorId: string) {
 		createdAt: raw.createdAt ?? null,
 		lastSeen: raw.lastSeen ?? null,
 	}
+
 	await redis.set(redisKey, JSON.stringify(userData), { ex: USER_CACHE_TTL })
+
 	return userData
 }
 
@@ -81,8 +87,10 @@ export async function POST(req: Request) {
 			)
 
 			const valid: Array<{ id: string; raw: any }> = []
+
 			snaps.forEach((snap: DataSnapshot, idx: number) => {
 				if (!snap.exists()) return
+
 				valid.push({ id: rankedIds[idx] as string, raw: snap.val() })
 			})
 
@@ -103,6 +111,7 @@ export async function POST(req: Request) {
 
 				cachedUsersRaw.forEach((cachedJson, idx) => {
 					const currentId = ids[idx]
+
 					if (!currentId) return
 
 					if (cachedJson) {
@@ -121,6 +130,7 @@ export async function POST(req: Request) {
 					await Promise.all(
 						idsToFetchFromDb.map(async (uid: string) => {
 							const u = await loadUser(uid)
+
 							if (u) localUsersMap[uid] = u
 						})
 					)
@@ -141,11 +151,15 @@ export async function POST(req: Request) {
 
 				if (kind === 'presence') {
 					const cfg = mapRawToConfig(id, r, avatar, name)
+
 					cfg.authorTag = tag
+
 					return cfg
 				} else {
 					const st = mapRawToStatus(id, r, avatar, name)
+
 					st.authorTag = tag
+
 					return st
 				}
 			})
@@ -183,6 +197,7 @@ export async function POST(req: Request) {
 
 			cachedUsersRaw.forEach((cachedJson, idx) => {
 				const currentId = ids[idx]
+
 				if (!currentId) return
 
 				if (cachedJson) {
@@ -200,8 +215,10 @@ export async function POST(req: Request) {
 			if (idsToFetchFromDb.length > 0) {
 				if (idsToFetchFromDb.length > 5) {
 					const allUsersSnap = await db.ref('users').get()
+
 					if (allUsersSnap.exists()) {
 						const allUsers = allUsersSnap.val() as Record<string, any>
+
 						for (const uid of idsToFetchFromDb) {
 							if (allUsers[uid]) {
 								const userData = {
@@ -212,6 +229,7 @@ export async function POST(req: Request) {
 									createdAt: allUsers[uid].createdAt ?? null,
 									lastSeen: allUsers[uid].lastSeen ?? null,
 								}
+
 								localUsersMap[uid] = userData
 								await redis.set(`cache:user:${uid}`, JSON.stringify(userData), {
 									ex: USER_CACHE_TTL,
@@ -223,6 +241,7 @@ export async function POST(req: Request) {
 					await Promise.all(
 						idsToFetchFromDb.map(async (uid: string) => {
 							const u = await loadUser(uid)
+
 							if (u) localUsersMap[uid] = u
 						})
 					)
@@ -244,11 +263,15 @@ export async function POST(req: Request) {
 
 			if (kind === 'presence') {
 				const cfg = mapRawToConfig(id, r, avatar, name)
+
 				cfg.authorTag = tag
+
 				return cfg
 			} else {
 				const st = mapRawToStatus(id, r, avatar, name)
+
 				st.authorTag = tag
+
 				return st
 			}
 		})
@@ -262,6 +285,7 @@ export async function POST(req: Request) {
 				typeof b.downloads === 'number'
 					? b.downloads
 					: parseInt(String((b as any).downloads ?? '0')) || 0
+
 			return bDownloads - aDownloads
 		})
 
@@ -271,6 +295,7 @@ export async function POST(req: Request) {
 		return NextResponse.json({ items: slice, total, offset, limit }, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'InternalError', message }, { status: 500 })
 	}
 }

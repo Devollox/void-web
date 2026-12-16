@@ -64,9 +64,13 @@ export async function POST(request: NextRequest) {
 	}
 
 	if (!isRecord(body)) return invalidGrant()
+
 	if (!isTicket(body.ticket)) return invalidGrant()
+
 	if (!isState(body.state)) return invalidGrant()
+
 	if (!isVerifier(body.code_verifier)) return invalidGrant()
+
 	if (!isLoopbackRedirect(body.redirect_uri)) return invalidGrant()
 
 	try {

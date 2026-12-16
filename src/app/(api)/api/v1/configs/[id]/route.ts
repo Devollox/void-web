@@ -47,6 +47,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		const authorId = data?.authorId ? String(data.authorId) : null
 
 		let user: any = null
+
 		if (authorId) {
 			const redisKey = `cache:user:${authorId}`
 			const cachedUserJson = await redis.get<string>(redisKey)
@@ -61,8 +62,10 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 
 			if (!user) {
 				const userSnap = await db.ref(`users/${authorId}`).get()
+
 				if (userSnap.exists()) {
 					const raw = userSnap.val()
+
 					user = {
 						name: raw.name ?? null,
 						avatar: raw.avatar ?? null,
@@ -82,13 +85,17 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 
 		if (kind === 'presence') {
 			const config = mapRawToConfig(id, data, avatar, name)
+
 			config.authorTag = tag
+
 			return NextResponse.json(config, { status: 200 })
 		}
 
 		if (kind === 'status') {
 			const status = mapRawToStatus(id, data, avatar, name)
+
 			status.authorTag = tag
+
 			return NextResponse.json(status, { status: 200 })
 		}
 
@@ -98,9 +105,11 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 			authorAvatar: avatar,
 			authorTag: tag,
 		})
+
 		return NextResponse.json(plugin, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'InternalError', message }, { status: 500 })
 	}
 }

@@ -13,6 +13,7 @@ type Props = {
 	user: any
 	session: Session
 	userId: string
+	tag?: string | null
 }
 
 type AuthorConfigsResponse = {
@@ -27,6 +28,7 @@ export function ProfileContainerClient({
 	user,
 	session,
 	userId,
+	tag,
 }: Props) {
 	const [configs, setConfigs] = useState<Config[]>(initialConfigs)
 	const [statuses, setStatuses] = useState<Status[]>(initialStatuses)
@@ -70,7 +72,7 @@ export function ProfileContainerClient({
 				(val.downloads && now - val.downloads.ts <= 10000) ||
 				(val.profiles && now - val.profiles.ts <= 10000)
 
-			if (shouldHandle) fetchConfigs()
+			if (shouldHandle) void fetchConfigs()
 		})
 
 		return () => {
@@ -88,9 +90,10 @@ export function ProfileContainerClient({
 				user={user}
 				session={session}
 				lastConfig={lastConfig}
+				tag={tag}
 			/>
 
-			<div className='my-10 h-px bg-border' />
+			<div className='my-8 h-px bg-border' />
 
 			<ProfileConfigsClient configs={configs} statuses={statuses} loading={!loaded} />
 		</div>

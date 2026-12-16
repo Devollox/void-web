@@ -94,7 +94,7 @@ export function ConfigsDropdown() {
 
 						<div className='mt-1 border-t border-border-secondary pt-1'>
 							<a
-								href='/guide'
+								href='/docs/profiles'
 								className='flex items-center gap-2 rounded-lg px-3 py-2.5 text-[12px] text-text-secondary transition-colors hover:bg-white/[0.04] hover:text-gray-94'
 							>
 								<span className='flex-1 leading-snug'>How to create & share your configs</span>

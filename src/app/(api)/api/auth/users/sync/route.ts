@@ -26,8 +26,10 @@ type UserRecord = {
 
 function normalizeTag(tag?: string): string | null {
 	if (!tag) return null
+
 	const digitsOnly = tag.replace(/\D/g, '')
 	const head = digitsOnly.slice(0, 4)
+
 	return head.padStart(4, '0')
 }
 
@@ -52,7 +54,7 @@ export async function POST(req: Request) {
 		const { userId, name, avatar, tag, provider } = body
 		const userRef = db.ref(`users/${userId}`)
 		const rKey = redisKeyForUserProfile(userId)
-		const normalizedTag = normalizeTag(tag)
+		const normalizedTag = tag ? normalizeTag(tag) : null
 		const now = Date.now()
 
 		let existingUser: UserRecord | null = null
@@ -67,8 +69,10 @@ export async function POST(req: Request) {
 
 		if (!existingUser) {
 			const snap = await userRef.get()
+
 			if (snap.exists()) {
 				const raw = snap.val()
+
 				existingUser = {
 					name: raw.name ?? null,
 					avatar: raw.avatar ?? null,

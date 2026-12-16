@@ -32,6 +32,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
 	const authHeader = req.headers.get('authorization')
+
 	if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
 		return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 	}
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
 	const authHeader = req.headers.get('authorization')
+
 	if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
 		return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 	}
@@ -84,6 +86,7 @@ export async function PATCH(req: NextRequest) {
 	})
 
 	const idx = incidents.findIndex(i => i.id === body.id)
+
 	if (idx === -1) {
 		return NextResponse.json({ error: 'Not found' }, { status: 404 })
 	}
@@ -98,6 +101,7 @@ export async function PATCH(req: NextRequest) {
 	}
 
 	await redis.del('incidents')
+
 	if (incidents.length > 0) {
 		await redis.rpush('incidents', ...incidents.map(i => JSON.stringify(i)))
 	}

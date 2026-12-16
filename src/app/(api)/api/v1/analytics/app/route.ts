@@ -18,6 +18,7 @@ type CounterValue = {
 
 function normalizeCounterValue(value: unknown): CounterValue {
 	const raw = value as Partial<CounterValue> | null
+
 	return {
 		count: typeof raw?.count === 'number' ? raw.count : 0,
 		lastUpdated: typeof raw?.lastUpdated === 'number' ? raw.lastUpdated : Date.now(),
@@ -29,6 +30,7 @@ async function incrementStats(path: 'stats/downloads' | 'stats/visitors') {
 	const result = await ref.transaction((current: unknown) => {
 		const now = Date.now()
 		const prev = normalizeCounterValue(current)
+
 		return {
 			count: prev.count + 1,
 			lastUpdated: now,
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest) {
 		return NextResponse.json({ ok: true, type: body.type, updated })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
 	}
 }

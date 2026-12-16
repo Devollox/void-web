@@ -22,27 +22,39 @@ export function selectAsset(assets: GithubAsset[], platform: OsPlatform): Github
 	switch (platform) {
 		case 'macos': {
 			const dmg = assets.find(a => ext(a.name).endsWith('.dmg'))
+
 			if (dmg) return dmg
+
 			const zip = assets.find(a => ext(a.name).includes('.macos.') && ext(a.name).endsWith('.zip'))
+
 			if (zip) return zip
+
 			return assets.find(a => ext(a.name).endsWith('.zip')) ?? assets[0] ?? null
 		}
 
 		case 'linux': {
 			const deb = assets.find(a => ext(a.name).endsWith('.deb'))
+
 			if (deb) return deb
+
 			const rpm = assets.find(a => ext(a.name).endsWith('.rpm'))
+
 			if (rpm) return rpm
+
 			const bin = assets.find(
 				a => ext(a.name).endsWith('.linux') || ext(a.name).includes('.linux.')
 			)
+
 			if (bin) return bin
+
 			return assets.find(a => ext(a.name).endsWith('.zip')) ?? assets[0] ?? null
 		}
 
 		default:
 			const exe = assets.find(a => ext(a.name).endsWith('.exe'))
+
 			if (exe) return exe
+
 			return assets.find(a => ext(a.name).endsWith('.zip')) ?? assets[0] ?? null
 	}
 }
@@ -61,6 +73,7 @@ async function fetchLatestReleaseFromGithub(
 
 	if (!res.ok) {
 		const body = await res.text().catch(() => '')
+
 		throw new Error(`Bad status from GitHub: ${res.status} ${res.statusText} ${body}`)
 	}
 
@@ -71,6 +84,7 @@ async function fetchLatestReleaseFromGithub(
 
 	if (Array.isArray(data.assets) && data.assets.length > 0) {
 		const selected = selectAsset(data.assets, platform) ?? data.assets[0]
+
 		assetName = selected?.name ?? ''
 		downloadUrl = selected?.browser_download_url ?? ''
 	}
@@ -107,6 +121,7 @@ export async function POST(req: Request) {
 		}
 
 		let platform: OsPlatform = 'windows'
+
 		if (body.platform === 'macos' || body.platform === 'linux') {
 			platform = body.platform
 		}
@@ -116,6 +131,7 @@ export async function POST(req: Request) {
 		return NextResponse.json(info, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
 	}
 }

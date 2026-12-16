@@ -49,6 +49,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		})
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'InternalError', message }, { status: 500 })
 	}
 }

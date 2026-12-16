@@ -32,6 +32,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		const path = kind === 'presence' ? `presence-configs/${id}` : `status-configs/${id}`
 
 		const snap = await db.ref(path).get()
+
 		if (!snap.exists()) {
 			return NextResponse.json({ error: 'NotFound' }, { status: 404 })
 		}
@@ -45,6 +46,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		return NextResponse.json(json, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'InternalError', message }, { status: 500 })
 	}
 }

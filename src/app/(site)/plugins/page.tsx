@@ -26,8 +26,11 @@ async function fetchManifestPlugins(): Promise<Plugin[]> {
 			next: { revalidate: 300 },
 			headers: githubHeaders(),
 		})
+
 		if (!res.ok) return []
+
 		const data = await res.json()
+
 		return Array.isArray(data) ? (data as Plugin[]) : []
 	} catch {
 		return []
@@ -40,7 +43,9 @@ async function fetchFirebasePlugin(id: string): Promise<Plugin | null> {
 			`${process.env.NEXTAUTH_URL}/api/v1/configs/${encodeURIComponent(id)}?kind=plugin`,
 			{ cache: 'no-store' }
 		)
+
 		if (!res.ok) return null
+
 		return (await res.json()) as Plugin
 	} catch {
 		return null
@@ -51,6 +56,7 @@ const githubAvatarCache = new Map<string, string>()
 
 async function fetchGithubAvatar(username: string): Promise<string | null> {
 	if (githubAvatarCache.has(username)) return githubAvatarCache.get(username)!
+
 	try {
 		const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
 			headers: {
@@ -61,10 +67,14 @@ async function fetchGithubAvatar(username: string): Promise<string | null> {
 			},
 			next: { revalidate: 86400 },
 		})
+
 		if (!res.ok) return null
+
 		const data = await res.json()
 		const url = (data.avatar_url as string) || null
+
 		if (url) githubAvatarCache.set(username, url)
+
 		return url
 	} catch {
 		return null
@@ -84,6 +94,7 @@ export default async function PluginsPage() {
 
 	for (const p of manifestPlugins) {
 		const fb = await fetchFirebasePlugin(p.id)
+
 		merged.push({
 			...p,
 			downloads:

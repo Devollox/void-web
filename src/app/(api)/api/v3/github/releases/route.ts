@@ -32,6 +32,7 @@ async function fetchLatestReleaseFromGithub(platform: OsPlatform): Promise<Lates
 	if (Array.isArray(application.assets) && application.assets.length > 0) {
 		const selected = selectAsset(application.assets, platform) ?? application.assets[0]
 		const rawName = selected?.name ?? ''
+
 		assetName = rawName.replace('Setup', 'Updates')
 		downloadUrl = `https://github.com/Devollox/void-updates/releases/download/${updates.name}/${assetName}`
 	}
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
 		const body = (await req.json()) as GithubReleasePayload
 
 		let platform: OsPlatform = 'windows'
+
 		if (body.platform === 'macos' || body.platform === 'linux') {
 			platform = body.platform
 		}
@@ -58,6 +60,7 @@ export async function POST(req: Request) {
 		return NextResponse.json(info, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
 	}
 }

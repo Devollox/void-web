@@ -23,9 +23,13 @@ function readLoopbackRedirect(value: string | null): string | null {
 		const url = new URL(value)
 
 		if (url.protocol !== 'http:') return null
+
 		if (url.hostname !== '127.0.0.1') return null
+
 		if (url.username || url.password) return null
+
 		if (url.pathname !== '/callback') return null
+
 		if (url.search || url.hash) return null
 
 		const port = Number(url.port)
@@ -111,6 +115,7 @@ export async function GET(request: NextRequest) {
 	callbackUrl.searchParams.set('state', state)
 
 	const successUrl = new URL('/desktop/connect/success', request.nextUrl.origin)
+
 	successUrl.searchParams.set('callback', callbackUrl.toString())
 
 	return NextResponse.redirect(successUrl)

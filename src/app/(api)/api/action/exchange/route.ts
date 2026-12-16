@@ -31,31 +31,44 @@ function readActionPayload(value: unknown): ActionPayload | null {
 	if (!isRecord(parsed)) return null
 
 	const kind = parsed.kind
+
 	if (kind !== 'import-config' && kind !== 'import-status' && kind !== 'install-plugin') {
 		return null
 	}
 
 	if (kind === 'import-config') {
 		if (typeof parsed.configId !== 'string' || !parsed.configId) return null
+
 		if (typeof parsed.title !== 'string') return null
+
 		if (!isRecord(parsed.configData)) return null
+
 		return parsed as unknown as ActionPayload
 	}
 
 	if (kind === 'import-status') {
 		if (typeof parsed.configId !== 'string' || !parsed.configId) return null
+
 		if (typeof parsed.title !== 'string') return null
+
 		if (!isRecord(parsed.configData)) return null
+
 		if (!Array.isArray(parsed.configData.statusCycles)) return null
+
 		return parsed as unknown as ActionPayload
 	}
 
 	if (kind === 'install-plugin') {
 		if (typeof parsed.pluginId !== 'string' || !parsed.pluginId) return null
+
 		if (typeof parsed.title !== 'string') return null
+
 		if (typeof parsed.version !== 'string') return null
+
 		if (typeof parsed.sourceUrl !== 'string' || !parsed.sourceUrl) return null
+
 		if (typeof parsed.isFolder !== 'boolean') return null
+
 		return parsed as unknown as ActionPayload
 	}
 
@@ -64,15 +77,19 @@ function readActionPayload(value: unknown): ActionPayload | null {
 
 async function readBody(request: NextRequest): Promise<unknown> {
 	const ct = request.headers.get('content-type')?.split(';')[0]?.trim()
+
 	if (ct !== 'application/json') throw new Error('content-type')
 
 	const declared = request.headers.get('content-length')
+
 	if (declared !== null) {
 		const n = Number(declared)
+
 		if (!Number.isFinite(n) || n < 0 || n > ACTION_TICKET_MAX_BODY) throw new Error('size')
 	}
 
 	const text = await request.text()
+
 	if (Buffer.byteLength(text, 'utf8') > ACTION_TICKET_MAX_BODY) throw new Error('size')
 
 	return JSON.parse(text) as unknown
@@ -80,6 +97,7 @@ async function readBody(request: NextRequest): Promise<unknown> {
 
 export async function POST(request: NextRequest) {
 	let body: unknown
+
 	try {
 		body = await readBody(request)
 	} catch {
@@ -87,6 +105,7 @@ export async function POST(request: NextRequest) {
 	}
 
 	if (!isRecord(body)) return invalidGrant()
+
 	if (!isActionTicket(body.ticket)) return invalidGrant()
 
 	try {
@@ -97,6 +116,7 @@ export async function POST(request: NextRequest) {
 		}
 
 		const payload = readActionPayload(result)
+
 		if (!payload) return invalidGrant()
 
 		return NextResponse.json({ payload }, { headers: ACTION_HEADERS })

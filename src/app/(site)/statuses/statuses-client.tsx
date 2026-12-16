@@ -149,7 +149,7 @@ export function StatusClient({
 				const entry = entries[0]
 
 				if (entry?.isIntersecting) {
-					loadMore()
+					void loadMore()
 				}
 			},
 			{
@@ -299,20 +299,20 @@ export function StatusClient({
 			}
 
 			if (isStatusDownload && configId) {
-				refetchStatusById(configId)
+				void refetchStatusById(configId)
 
 				return
 			}
 
 			if (isStatusCreated) {
-				refetchTopStatuses()
+				void refetchTopStatuses()
 
 				return
 			}
 
 			if (isStatusDeleted && configId) {
 				if (!belongsToList) {
-					refetchTopStatuses()
+					void refetchTopStatuses()
 
 					return
 				}

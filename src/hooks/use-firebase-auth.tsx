@@ -10,6 +10,7 @@ export function UseFirebaseAuth() {
 
 	useEffect(() => {
 		const firebaseToken = (session as any)?.firebaseToken as string | undefined
+
 		if (!firebaseToken) return
 
 		const auth = getAuth(app)
@@ -18,7 +19,7 @@ export function UseFirebaseAuth() {
 			return
 		}
 
-		signInWithCustomToken(auth, firebaseToken).catch()
+		void signInWithCustomToken(auth, firebaseToken).catch(() => {})
 	}, [session])
 
 	return null

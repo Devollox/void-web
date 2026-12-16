@@ -32,7 +32,6 @@ export function SaveUserOnMount() {
 			body: JSON.stringify({
 				userId: String(user.id),
 				name: user.name,
-				tag: normalizeTag(user.id),
 				avatar: user.image,
 				provider: user.provider ?? null,
 			}),

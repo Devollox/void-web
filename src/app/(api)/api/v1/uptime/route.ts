@@ -26,8 +26,10 @@ async function getServiceUptime(service: string): Promise<ServiceUptime> {
 	const now = new Date()
 
 	const keys: string[] = []
+
 	for (let i = 89; i >= 0; i--) {
 		const d = new Date(now)
+
 		d.setDate(d.getDate() - i)
 		keys.push(`uptime:${service}:${getDayKey(d)}`)
 	}
@@ -36,6 +38,7 @@ async function getServiceUptime(service: string): Promise<ServiceUptime> {
 
 	for (let i = 0; i < 90; i++) {
 		const d = new Date(now)
+
 		d.setDate(d.getDate() - (89 - i))
 		const date = getDayKey(d)
 		const entries = results[i] ?? []
@@ -55,6 +58,7 @@ async function getServiceUptime(service: string): Promise<ServiceUptime> {
 
 		const ok = parsed.filter(e => e.ok).length
 		const total = parsed.length
+
 		days.push({ date, uptime: Math.round((ok / total) * 100), total, ok })
 	}
 
@@ -67,12 +71,14 @@ async function getServiceUptime(service: string): Promise<ServiceUptime> {
 	const todayEntries = results[89] ?? []
 	const lastEntry = todayEntries[0]
 	let current = true
+
 	if (lastEntry) {
 		try {
 			const parsed =
 				typeof lastEntry === 'string'
 					? (JSON.parse(lastEntry) as { ok: boolean })
 					: (lastEntry as { ok: boolean })
+
 			current = parsed.ok
 		} catch {
 			current = true

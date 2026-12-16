@@ -60,6 +60,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<Params> | Para
 		await db.ref().update(updates)
 
 		const zKey = kind === 'presence' ? 'stats:presence-downloads' : 'stats:status-downloads'
+
 		await redis.zrem(zKey, id)
 
 		await redis.del(`cache:user:${authorId}`)
@@ -74,6 +75,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<Params> | Para
 		return NextResponse.json({ ok: true }, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : String(err)
+
 		return NextResponse.json({ error: 'InternalError', message }, { status: 500 })
 	}
 }
