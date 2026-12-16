@@ -43,7 +43,7 @@ export default async function ProfilePage() {
 	if (!session || !session.user) {
 		return (
 			<Page>
-				<PageHero title='Not signed in' subtitle='Sign in to view your profile.' />
+				<PageHero title='Not signed in' description='Sign in to view your profile.' />
 				<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
 					<div className='flex flex-col items-center gap-4 py-16 text-center'>
 						<p className='text-[14px] text-text-secondary'>
@@ -67,7 +67,7 @@ export default async function ProfilePage() {
 
 	return (
 		<Page>
-			<PageHero title='Your profile' subtitle='Session data and your configs.' />
+			<PageHero title='Your profile' description='Session data and your configs.' />
 			<SaveUserOnMount />
 			<ProfileContainerClient
 				initialConfigs={configsData?.presenceConfigs ?? []}

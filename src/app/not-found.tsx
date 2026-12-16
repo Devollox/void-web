@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 }
 
 export default async function NotFound() {
-	return <Page />
+	return <Page>dsadsd</Page>
 }

@@ -1,23 +1,28 @@
 import Page from '@/components/page'
-import PageHeader from '@/components/page-header'
+import { PageHero } from '@/components/ui/page-hero'
 import type { AuthorConfigsResponse } from '@/services/firebase'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ProfileClient } from './profile-client'
 
-type Props = { params: Promise<{ id: string }> | { id: string } }
+type Props = {
+	params: Promise<{ id: string }> | { id: string }
+	searchParams:
+		| Promise<Record<string, string | string[] | undefined>>
+		| Record<string, string | string[] | undefined>
+}
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
 	const { id } = await props.params
 
-	return { title: `Profile · ${id}` }
+	return { title: `Profile · ${decodeURIComponent(id)}` }
 }
 
-async function fetchAuthorConfigs(tag: string): Promise<AuthorConfigsResponse | null> {
-	const parts = tag.split('#')
-	const username = parts[0] ?? ''
-	const profileTag = parts[1] ?? ''
-	const params = new URLSearchParams({ username, tag: profileTag })
+async function fetchAuthorConfigs(
+	username: string,
+	tag: string
+): Promise<AuthorConfigsResponse | null> {
+	const params = new URLSearchParams({ username, tag })
 	const res = await fetch(
 		`${process.env.NEXTAUTH_URL}/api/v1/authors/resolve?${params.toString()}`,
 		{ method: 'GET', cache: 'no-store' }
@@ -30,35 +35,30 @@ async function fetchAuthorConfigs(tag: string): Promise<AuthorConfigsResponse | 
 
 export default async function ProfileByIdPage(props: Props) {
 	const { id } = await props.params
-	const decoded = decodeURIComponent(id)
-	const data = await fetchAuthorConfigs(decoded)
+	const sp = await props.searchParams
+
+	const username = decodeURIComponent(id)
+
+	let profileTag = ''
+
+	if (typeof sp.tag === 'string') {
+		profileTag = sp.tag
+	} else if (username.includes('#')) {
+		profileTag = username.split('#')[1] ?? ''
+	}
+
+	const cleanUsername = username.split('#')[0] ?? username
+
+	const data = await fetchAuthorConfigs(cleanUsername, profileTag)
 
 	if (!data) notFound()
 
-	const username = decoded.split('#')[0] ?? ''
-	const profileTag = decoded.split('#')[1] ?? ''
-
-	const displayName: string = data.user?.name || username || 'User'
-	const avatarUrl = data.user?.avatar || data.user?.image || null
-	const presenceCount = data.presenceConfigs.length
-	const statusCount = data.statusConfigs.length
+	const displayName = data.user?.name || cleanUsername || 'User'
+	const avatarUrl = data.user?.avatar || (data.user as any)?.image || null
 
 	return (
 		<Page>
-			<PageHeader
-				title={displayName}
-				subtitle=''
-				rightSlot={
-					<div className='flex items-center gap-2'>
-						<span className='inline-flex items-center rounded-md border border-border-secondary bg-bg-tertiary px-2 py-1 text-[12px] font-medium text-text-secondary'>
-							{presenceCount} presences
-						</span>
-						<span className='inline-flex items-center rounded-md border border-border-secondary bg-bg-tertiary px-2 py-1 text-[12px] font-medium text-text-secondary'>
-							{statusCount} statuses
-						</span>
-					</div>
-				}
-			/>
+			<PageHero title={displayName} description='' />
 
 			<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-6 sm:px-[var(--homepage-padding-inset)]'>
 				<div className='flex items-center gap-3'>
@@ -87,7 +87,7 @@ export default async function ProfileByIdPage(props: Props) {
 					presenceConfigs={data.presenceConfigs}
 					statusConfigs={data.statusConfigs}
 					profileTag={profileTag}
-					username={username}
+					username={cleanUsername}
 				/>
 			</div>
 		</Page>
