@@ -98,23 +98,28 @@ function DownloadJsonButton({ id, kind }: { id: string; kind: Kind }) {
 
 			if (!res.ok) throw new Error()
 
+			const cd = res.headers.get('Content-Disposition') ?? ''
+			const star = /filename\*=UTF-8''([^;]+)/i.exec(cd)
+			const plain = /filename="?([^";]+)"?/i.exec(cd)
+			const fileName = star ? decodeURIComponent(star[1]) : (plain?.[1] ?? `${id}.json`)
+
 			const blob = await res.blob()
 			const url = URL.createObjectURL(blob)
 			const a = document.createElement('a')
 
 			a.href = url
-			a.download = `${id}.json`
+			a.download = fileName
 			document.body.appendChild(a)
 			a.click()
 			a.remove()
 			URL.revokeObjectURL(url)
+
 			setSt('idle')
+			trackDownload(kind, id)
 		} catch {
 			setSt('error')
 			setTimeout(() => setSt('idle'), 2000)
 		}
-
-		trackDownload(kind, id)
 	}
 
 	return (
