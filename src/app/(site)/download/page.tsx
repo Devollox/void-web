@@ -45,9 +45,9 @@ async function DownloadContent() {
 	const { release, error } = await getLatestRelease()
 
 	return (
-		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] pb-24'>
+		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
 			<div className='relative mb-16 overflow-hidden rounded-lg border border-border bg-bg-secondary'>
-				<div className='flex items-center justify-center gap-5 overflow-hidden py-14'>
+				<div className='flex items-center justify-center gap-6 overflow-hidden py-14'>
 					{[-2, -1].map(i => (
 						<div
 							key={i}
@@ -91,7 +91,7 @@ async function DownloadContent() {
 				</div>
 			</div>
 
-			<div className='px-5 sm:px-[var(--homepage-padding-inset)]'>
+			<div className=''>
 				<div className='overflow-hidden'>
 					<div className='grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
 						<div className='flex flex-col gap-8 p-8'>

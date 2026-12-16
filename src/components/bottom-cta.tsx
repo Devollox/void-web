@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export default function BottomCta() {
 	return (
-		<section className='mx-auto w-full max-w-(--homepage-max-width) pt-24 sm:pt-32'>
+		<section className='mx-auto w-full max-w-(--homepage-max-width) px-5 pt-24 sm:px-[var(--homepage-padding-inset)] sm:pt-32'>
 			<div className='grid w-full grid-cols-1 overflow-hidden rounded-lg border-border lg:grid-cols-12'>
 				<Link
 					href='/configs'

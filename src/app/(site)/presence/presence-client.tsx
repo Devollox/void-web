@@ -255,14 +255,12 @@ export function ConfigsClient({
 				count={sorted.length}
 			/>
 
-			<div className='-mx-5 w-auto sm:-mx-[var(--homepage-padding-inset)]'>
-				<PresenceGrid
-					configs={sorted}
-					loading={loadingFirst && !configs.length}
-					hasMore={hasMore}
-					loadingMore={loadingMore}
-				/>
-			</div>
+			<PresenceGrid
+				configs={sorted}
+				loading={loadingFirst && !configs.length}
+				hasMore={hasMore}
+				loadingMore={loadingMore}
+			/>
 
 			<div ref={sentinelRef} className='h-px' />
 		</div>

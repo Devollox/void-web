@@ -28,6 +28,7 @@ export const DOCS_NAV: NavSection[] = [
 		label: 'Plugins',
 		items: [
 			{ title: 'Overview', slug: 'plugins-overview' },
+			{ title: 'Dynamic status', slug: 'dynamic-status' },
 			{ title: 'Plugin API', slug: 'plugin-api' },
 		],
 	},

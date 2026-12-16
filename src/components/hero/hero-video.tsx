@@ -23,7 +23,7 @@ export default function HeroVideo({ src, poster }: HeroVideoProps) {
 	return (
 		<div
 			className={cn(
-				'relative -mx-5 mt-6 transition-[opacity,transform,filter] duration-900 ease-(--ease-out-expo) will-change-[opacity,transform,filter] sm:-mx-(--homepage-padding-inset)',
+				'relative mt-6 transition-[opacity,transform,filter] duration-900 ease-(--ease-out-expo) will-change-[opacity,transform,filter]',
 				isReady
 					? 'blur-0 translate-y-0 scale-100 opacity-100'
 					: 'translate-y-4 scale-[0.98] opacity-0 blur-[6px]'

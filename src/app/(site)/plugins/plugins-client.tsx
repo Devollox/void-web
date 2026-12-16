@@ -95,9 +95,7 @@ export function PluginsClient({ initialPlugins }: Props) {
 				count={filtered.length}
 			/>
 
-			<div className='-mx-5 w-auto sm:-mx-[var(--homepage-padding-inset)]'>
-				<PluginsGrid plugins={filtered} />
-			</div>
+			<PluginsGrid plugins={filtered} />
 		</div>
 	)
 }

@@ -1,0 +1,139 @@
+---
+title: Dynamic status with plugins
+description: How the plugin system turns live data sources into Discord Rich Presence.
+---
+
+# Dynamic status with plugins
+
+Void Presence shows what you're actually doing right now — not a static label you typed once. The plugin system is what makes this possible: each plugin is an independent data source that runs in the background, monitors something, and hands the app a ready-to-send presence payload whenever the data changes.
+
+## The problem plugins solve
+
+A static Rich Presence config is a fixed set of text lines, images and buttons. It doesn't change until you edit it manually. If you want your Discord status to reflect the track currently playing, the CPU load climbing under a render job, or any other live data — you need something that reads that data continuously and translates it into presence fields.
+
+That's exactly what a plugin does.
+
+## How a plugin produces dynamic data
+
+Every plugin follows a simple contract:
+
+```
+start(ctx)   → begin collecting data (timers, workers, file watchers, API polling…)
+stop()       → clean up everything
+onUpdate(cb) → store the callback; call it whenever your data changes
+getPayload() → return the current snapshot as a PresencePayload, or null
+```
+
+When data changes, the plugin calls the callback it received in `onUpdate`. The engine debounces those calls, then asks every enabled plugin for its current payload via `getPayload()`, picks the winner by priority, and sends it to Discord.
+
+The result: Discord always shows the latest snapshot, updated within seconds of the actual change.
+
+## Builtin plugins
+
+Three plugins ship with the app and cover the most common dynamic sources.
+
+### smtc — music & video
+
+The `smtc` plugin (priority 70) monitors Windows **System Media Transport Controls** — the same API the OS taskbar uses to show media playback. It runs a worker thread that listens for SMTC events and reports the current track in real time.
+
+When a track is playing the plugin builds a payload with:
+
+- `details` — track title
+- `state` — artist name
+- `activityType` — `listening` for music, `watching` for video (when automatic activity type is on)
+- `timestamps` — calculated from current position and duration, so Discord shows a live progress bar
+- `assets.large_image` — album art fetched from iTunes Search API (rate-limited to 4 requests per minute)
+
+When playback pauses or stops, `getPayload()` returns `null` and presence is cleared or falls through to the next plugin.
+
+### hardware — CPU / GPU / RAM
+
+The `hardware` plugin (priority 50, exclusive) runs a native worker thread that polls system sensors and reports CPU temperature and load, GPU temperature and load, and RAM usage. It is marked `exclusive`: when it has data, it blocks all lower-priority plugins, so your hardware stats are never mixed with the default text cycles.
+
+The payload rotates through detected devices — CPU, each GPU, RAM — on a configurable interval. Each line looks like:
+
+```
+details: ▰▰▰▰▰▱▱▱▱▱
+state:   AMD Ryzen 9 7950X | 61°C | 48%
+```
+
+Six bar styles are available: `unicode ▰▱`, `cmd #-`, `block █░`, `soft █▒`, `retro ●○`, `cyber █▁`.
+
+### default — text cycles
+
+The `default` plugin (priority 0) is the base layer. It cycles through the text entries, images and buttons you configured manually. It has no dynamic data source of its own — it's the fallback when no other plugin has anything to show.
+
+## Priority and fallback chain
+
+On every presence tick the engine runs two passes:
+
+1. **Exclusive plugins first** — sorted by priority, descending. If the highest-priority exclusive plugin returns a non-null payload, that payload is sent and the tick ends.
+2. **All enabled plugins** — same order. First non-null payload wins.
+
+This creates a natural fallback chain. Example with all three builtins enabled:
+
+| Situation | What Discord shows |
+| --- | --- |
+| Music playing | `smtc` payload (track title, artist, progress bar) |
+| Music paused, hardware on | `hardware` payload (CPU/GPU/RAM stats) |
+| Neither active | `default` payload (your text cycles) |
+| All return null | Presence cleared |
+
+## Writing a plugin for your own data source
+
+Any live data source — a REST API, a file on disk, a WebSocket, a native library — can become a presence source. Drop a `.js` file in `%APPDATA%\Void Presence\plugins\` and the app loads it instantly, no restart.
+
+```js
+// now-coding.js — shows current Git branch as presence
+const { execSync } = require('child_process')
+
+let _timer = null
+let _cb = null
+let _payload = null
+
+function getCurrentBranch() {
+  try {
+    return execSync('git -C C:/projects/my-repo rev-parse --abbrev-ref HEAD', {
+      encoding: 'utf-8',
+    }).trim()
+  } catch {
+    return null
+  }
+}
+
+module.exports = {
+  id: 'now-coding',
+  nameKey: 'Now Coding',
+  version: '1.0.0',
+  builtin: false,
+  priority: 80,       // beats smtc and hardware
+  locked: false,
+  exclusive: false,
+  controls: [],
+
+  start() {
+    _timer = setInterval(() => {
+      const branch = getCurrentBranch()
+      _payload = branch
+        ? { source: 'now-coding', details: 'Coding', state: branch, activityType: 'playing', priority: 80 }
+        : null
+      _cb?.()
+    }, 10_000)
+  },
+
+  stop() {
+    clearInterval(_timer)
+    _timer = null
+    _payload = null
+  },
+
+  onUpdate(cb) { _cb = cb },
+  getPayload() { return _payload },
+}
+```
+
+Save the file and the app picks it up in under a second. When this plugin returns a payload, it overrides everything below priority 80.
+
+For CPU-intensive work — parsing files, calling native APIs — move the data collection into a `worker.js` in the same folder and communicate via `worker_threads`. The app handles `npm install` and `electron-rebuild` for you on first load.
+
+See [Plugin API](/docs/plugin-api) for the full interface reference, shared config files and control types.
