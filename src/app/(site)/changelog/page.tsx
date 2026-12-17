@@ -1,5 +1,6 @@
 import Page from '@/components/page'
-import { getAllChangelogs, formatChangelogDate } from '@/lib/changelogs'
+import { PageHero } from '@/components/ui/page-hero'
+import { formatChangelogDate, getAllChangelogs } from '@/lib/changelogs'
 import type { Metadata } from 'next'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
@@ -17,14 +18,7 @@ export default function ChangelogPage() {
 
 	return (
 		<Page>
-			<section className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pt-32 pb-16 sm:px-[var(--homepage-padding-inset)]'>
-				<h1 className='text-[32px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[40px]'>
-					Changelog
-				</h1>
-				<p className='mt-3 max-w-[480px] text-[15px] leading-relaxed text-text-secondary'>
-					New updates and improvements to Void Presence.
-				</p>
-			</section>
+			<PageHero title='Changelog' description='New updates and improvements to Void Presence.' />
 
 			<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-32 sm:px-[var(--homepage-padding-inset)]'>
 				<div className='relative'>

@@ -1,8 +1,9 @@
 import Page from '@/components/page'
 import { PageHero } from '@/components/ui/page-hero'
+import { TimelineEntry } from '@/components/ui/timeline-entry'
 import { UptimeChart, UptimeIncidents } from '@components/uptime-chart'
-import Link from 'next/link'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
 	title: 'Status',
@@ -15,42 +16,6 @@ export const metadata: Metadata = {
 		url: '/status',
 	},
 	alternates: { canonical: '/status' },
-}
-
-function TimelineEntry({
-	label,
-	title,
-	children,
-	last,
-}: {
-	label: string
-	title: string
-	children: React.ReactNode
-	last?: boolean
-}) {
-	return (
-		<div className='relative flex gap-0 sm:gap-10'>
-			<div className='hidden w-[140px] shrink-0 pt-[3px] sm:block'>
-				<div className='sticky top-24 flex flex-col items-end pr-8'>
-					<div className='absolute top-[6px] right-[-4.5px] size-2.5 rounded-full border-2 border-border bg-bg-secondary' />
-					<span className='text-right text-[13px] text-text-tertiary'>{label}</span>
-				</div>
-			</div>
-
-			<div className={`min-w-0 flex-1 ${last ? 'pb-0' : 'pb-16'}`}>
-				<div className='mb-4 flex items-center gap-2 sm:hidden'>
-					<div className='size-1.5 rounded-full bg-border' />
-					<span className='text-[12px] text-text-tertiary'>{label}</span>
-				</div>
-
-				<h2 className='mb-6 text-[24px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[28px]'>
-					{title}
-				</h2>
-
-				{children}
-			</div>
-		</div>
-	)
 }
 
 export default function StatusPage() {
@@ -70,9 +35,7 @@ export default function StatusPage() {
 							<UptimeChart />
 						</TimelineEntry>
 
-						<TimelineEntry label='Incidents' title='Incident history'>
-							<UptimeIncidents />
-						</TimelineEntry>
+						<UptimeIncidents />
 
 						<TimelineEntry label='Known issue' title='Button visibility in Discord' last>
 							<div className='flex max-w-[560px] flex-col gap-4'>

@@ -1,0 +1,54 @@
+---
+title: Happy New Year
+date: 2026-12-31
+version: 4.5.0
+description: A look back at everything that shipped in 2026 — cross-platform, plugins, security, and a new home.
+---
+
+![Happy New Year 2027](/images/changelog/happy-new-years.webp)
+
+2026 was the biggest year for Void Presence. We shipped cross-platform support, rebuilt the plugin system from scratch, moved to a new domain, and rethought how the app updates itself. Here's everything that made it out the door.
+
+## Cross-platform
+
+Void Presence is no longer Windows-only. macOS and Linux support landed in **4.4.0** — `.dmg`, `.deb`, `.rpm`, portable `.zip`. Hardware monitoring, the updater, and Discord detection all work natively on each platform. SMTC gracefully does nothing on systems that don't have it.
+
+## Plugin system, rebuilt
+
+**4.3.0** rewrote how plugins work:
+
+- Plugins can now ship as folders — `plugin-name/index.js`, `worker.js`, `package.json`. Native npm dependencies are supported: the app runs `npm install` and `electron-rebuild` automatically.
+- Worker threads are first-class. Drop a `worker.js` and it runs off the main thread.
+- Per-plugin storage via `ctx.writeConfig` / `ctx.readConfig`.
+- Hot-reload watches entire folders, not just `.js` files.
+- GitHub-based install — `voidpresence://install-plugin?zip=<url>` pulls directly from a GitHub tree.
+
+The `hardware` plugin was rewritten to use `systeminformation` instead of WMI and PowerShell calls. CPU load, GPU stats, RAM — same data, far less overhead.
+
+## Security
+
+**4.4.2** closed a real gap: third-party plugins could previously read and write `discord-token-config` through the shared config API. That's now explicitly blocked at the plugin context level, with a deny-list ready to extend further.
+
+**4.3.2** tightened the deep link surface — the plugin install handler now takes a single typed payload instead of arbitrary flags, and all navigation goes through one routing path.
+
+## New home
+
+**4.4.3** moved everything to `voidpresence.com`. The old `voidpresence.site` and all its subdomains permanently redirect. The API lives at `api.voidpresence.com`.
+
+## Updater overhaul
+
+**4.4.4** decoupled release metadata from the main repository. The updater now pulls from a dedicated microservice, with platform-aware asset selection (`windows`, `macos`, `linux`) and consistent file naming across all platforms. Auto-updates that were silently broken on some setups are now fixed.
+
+## Stability and polish
+
+- **4.4.1** — Russian, Turkish, and English localization across all UI strings and toasts. Interval initialization now has a guaranteed fallback; the custom status worker shares the same resilience logic.
+- **4.3.1** — Global 50ms debounce collapsed duplicate plugin updates into one Discord push. `exclusive` plugin flag added. Payload signature check skips redundant pushes when nothing changed.
+- **4.4.6** — macOS Gatekeeper false-positive fixed. The app was reporting as damaged on Apple Silicon due to a malformed ad-hoc code signature; the build now re-signs properly after packaging.
+
+## Website
+
+The site launched mid-year alongside **4.5.0** — new landing page, docs, plugin browser with live download counters, profile pages, and this changelog. Plugin cards show a Discord-style animated preview with cycling slides. Author avatars are fetched server-side. A build script auto-generates the plugin manifest from source, so the community plugin list stays in sync without manual work.
+
+---
+
+Thanks for a great year. See you in 2027.

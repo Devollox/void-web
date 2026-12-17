@@ -2,12 +2,43 @@
 
 import { type Incident } from '@/app/(api)/api/v1/incidents/route'
 import { type DayData, type ServiceUptime } from '@/app/(api)/api/v1/uptime/route'
+import { TimelineEntry } from '@/components/ui/timeline-entry'
 import { useEffect, useState } from 'react'
 
 interface UptimeData {
 	webhook: ServiceUptime
 	bot: ServiceUptime
 	incidents: Incident[]
+}
+
+type Status = 'loading' | 'error' | 'done'
+
+let _cache: UptimeData | null = null
+let _inflight: Promise<UptimeData> | null = null
+
+function loadUptime(): Promise<UptimeData> {
+	if (_cache) return Promise.resolve(_cache)
+
+	if (_inflight) return _inflight
+
+	_inflight = fetch('/api/v1/uptime')
+		.then(r => {
+			if (!r.ok) throw new Error(String(r.status))
+
+			return r.json() as Promise<UptimeData>
+		})
+		.then(d => {
+			_cache = d
+			_inflight = null
+
+			return d
+		})
+		.catch(err => {
+			_inflight = null
+			throw err
+		})
+
+	return _inflight
 }
 
 function barColor(day: DayData): string {
@@ -39,6 +70,33 @@ function formatDateTime(dateStr: string) {
 		hour: '2-digit',
 		minute: '2-digit',
 	})
+}
+
+function IncidentBadge({ status }: { status: Incident['status'] }) {
+	const cls: Record<string, string> = {
+		investigating:
+			'border-[color-mix(in_srgb,var(--color-red)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-red)_8%,transparent)] text-[var(--color-red)]',
+		identified:
+			'border-[color-mix(in_srgb,var(--color-red)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-red)_8%,transparent)] text-[var(--color-red)]',
+		monitoring:
+			'border-[color-mix(in_srgb,var(--color-warn)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-warn)_8%,transparent)] text-[var(--color-warn)]',
+		resolved:
+			'border-[color-mix(in_srgb,var(--color-green)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-green)_8%,transparent)] text-[var(--color-green)]',
+	}
+	const labels: Record<string, string> = {
+		investigating: 'Investigating',
+		identified: 'Identified',
+		monitoring: 'Monitoring',
+		resolved: 'Resolved',
+	}
+
+	return (
+		<span
+			className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-widest uppercase ${cls[status] ?? ''}`}
+		>
+			{labels[status] ?? status}
+		</span>
+	)
 }
 
 function ServiceRow({ name, data }: { name: string; data: ServiceUptime | null }) {
@@ -81,7 +139,6 @@ function ServiceRow({ name, data }: { name: string; data: ServiceUptime | null }
 				</div>
 			</div>
 			<div className='h-px bg-border' />
-
 			<div className='flex h-6 items-stretch gap-[2px]'>
 				{isLoading
 					? Array.from({ length: 90 }).map((_, i) => (
@@ -99,7 +156,6 @@ function ServiceRow({ name, data }: { name: string; data: ServiceUptime | null }
 							/>
 						))}
 			</div>
-
 			<div className='flex justify-between'>
 				<span className='text-[11px] text-text-muted'>90 days ago</span>
 				<span className='text-[11px] text-text-muted'>Today</span>
@@ -108,88 +164,22 @@ function ServiceRow({ name, data }: { name: string; data: ServiceUptime | null }
 	)
 }
 
-function IncidentBadge({ status }: { status: Incident['status'] }) {
-	const cls: Record<string, string> = {
-		investigating:
-			'border-[color-mix(in_srgb,var(--color-red)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-red)_8%,transparent)] text-[var(--color-red)]',
-		identified:
-			'border-[color-mix(in_srgb,var(--color-red)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-red)_8%,transparent)] text-[var(--color-red)]',
-		monitoring:
-			'border-[color-mix(in_srgb,var(--color-warn)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-warn)_8%,transparent)] text-[var(--color-warn)]',
-		resolved:
-			'border-[color-mix(in_srgb,var(--color-green)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-green)_8%,transparent)] text-[var(--color-green)]',
-	}
-	const labels: Record<string, string> = {
-		investigating: 'Investigating',
-		identified: 'Identified',
-		monitoring: 'Monitoring',
-		resolved: 'Resolved',
-	}
-
-	return (
-		<span
-			className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-widest uppercase ${cls[status] ?? ''}`}
-		>
-			{labels[status] ?? status}
-		</span>
-	)
-}
-
-function IncidentList({ incidents }: { incidents: Incident[] }) {
-	if (!incidents.length)
-		return <p className='text-[13px] text-text-muted'>No incidents recorded.</p>
-
-	return (
-		<div className='flex flex-col gap-3'>
-			{incidents.map(incident => (
-				<div
-					key={incident.id}
-					className='group flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-bg-secondary p-4 transition-colors hover:bg-bg-tertiary'
-				>
-					<div className='flex flex-wrap items-center gap-2'>
-						<IncidentBadge status={incident.status} />
-						<span className='text-[13px] font-medium text-text-primary'>
-							{incident.service === 'all'
-								? 'All services'
-								: incident.service === 'webhook'
-									? 'Webhook Service'
-									: 'Discord Bot'}
-						</span>
-						<span className='ml-auto font-mono text-[11px] text-text-muted'>
-							{formatDateTime(incident.ts)}
-						</span>
-					</div>
-
-					<div className='h-px bg-border' />
-					<p className='text-[13px] leading-relaxed text-text-secondary'>{incident.description}</p>
-
-					{incident.resolvedAt && (
-						<div className='flex items-center gap-2'>
-							<span className='size-1.5 rounded-full bg-[var(--color-green)]' />
-							<span className='text-[12px] text-[var(--color-green)]'>
-								Resolved · {formatDateTime(incident.resolvedAt)}
-							</span>
-						</div>
-					)}
-				</div>
-			))}
-		</div>
-	)
-}
-
 export function UptimeChart() {
 	const [data, setData] = useState<UptimeData | null>(null)
+	const [status, setStatus] = useState<Status>('loading')
 
 	useEffect(() => {
-		fetch('/api/v1/uptime')
-			.then(r => r.json() as Promise<UptimeData>)
-			.then(d => setData(d))
-			.catch(() => {})
+		loadUptime()
+			.then(d => {
+				setData(d)
+				setStatus('done')
+			})
+			.catch(() => setStatus('error'))
 	}, [])
 
 	const overall =
-		data === null
-			? 'loading'
+		status !== 'done' || data === null
+			? status
 			: data.webhook.current && data.bot.current
 				? 'operational'
 				: !data.webhook.current && !data.bot.current
@@ -198,6 +188,7 @@ export function UptimeChart() {
 
 	const bannerCls: Record<string, string> = {
 		loading: 'border-border bg-bg-secondary text-text-muted',
+		error: 'border-border bg-bg-secondary text-text-muted',
 		operational:
 			'border-[color-mix(in_srgb,var(--color-green)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-green)_6%,transparent)] text-[var(--color-green)]',
 		degraded:
@@ -207,6 +198,7 @@ export function UptimeChart() {
 
 	const bannerText: Record<string, string> = {
 		loading: 'Checking system status…',
+		error: 'Could not load status',
 		operational: 'All systems operational',
 		degraded: 'Some systems degraded',
 		down: 'Service disruption detected',
@@ -226,30 +218,76 @@ export function UptimeChart() {
 }
 
 export function UptimeIncidents() {
-	const [incidents, setIncidents] = useState<Incident[] | null>(null)
+	const [data, setData] = useState<UptimeData | null>(null)
+	const [status, setStatus] = useState<Status>('loading')
 
 	useEffect(() => {
-		fetch('/api/v1/uptime')
-			.then(
-				r =>
-					r.json() as Promise<{ webhook: ServiceUptime; bot: ServiceUptime; incidents: Incident[] }>
-			)
-			.then(d => setIncidents(d.incidents))
-			.catch(() => {})
+		loadUptime()
+			.then(d => {
+				setData(d)
+				setStatus('done')
+			})
+			.catch(() => setStatus('error'))
 	}, [])
 
-	if (incidents === null) {
+	if (status === 'loading') {
 		return (
-			<div className='flex flex-col gap-2'>
-				{Array.from({ length: 2 }).map((_, i) => (
-					<div
-						key={i}
-						className='h-20 animate-pulse rounded-lg border border-border bg-bg-secondary'
-					/>
-				))}
-			</div>
+			<TimelineEntry label='Incidents' title='Incident history'>
+				<div className='h-[68px] w-full max-w-[560px] animate-pulse rounded-lg border border-border bg-bg-secondary' />
+			</TimelineEntry>
 		)
 	}
 
-	return <IncidentList incidents={incidents} />
+	if (status === 'error' || !data) {
+		return (
+			<TimelineEntry label='Incidents' title='Incident history'>
+				<p className='text-[14px] leading-[1.75] text-text-secondary'>Could not load incidents.</p>
+			</TimelineEntry>
+		)
+	}
+
+	if (data.incidents.length === 0) {
+		return (
+			<TimelineEntry label='Incidents' title='Incident history'>
+				<div className='flex max-w-[560px] flex-col gap-4'>
+					<p className='text-[14px] leading-[1.75] text-text-secondary'>
+						No incidents recorded in the past 90 days.
+					</p>
+				</div>
+			</TimelineEntry>
+		)
+	}
+
+	return (
+		<>
+			{data.incidents.map(incident => (
+				<TimelineEntry
+					key={incident.id}
+					label={new Date(incident.ts).toLocaleDateString('en-US', {
+						month: 'short',
+						day: 'numeric',
+						hour: '2-digit',
+						minute: '2-digit',
+					})}
+					title={
+						incident.service === 'all'
+							? 'All services'
+							: incident.service === 'webhook'
+								? 'Webhook Service'
+								: 'Discord Bot'
+					}
+				>
+					<div className='flex max-w-[560px] flex-col gap-4'>
+						<IncidentBadge status={incident.status} />
+						<p className='text-[14px] leading-[1.75] text-text-secondary'>{incident.description}</p>
+						{incident.resolvedAt && (
+							<div className='rounded-lg border border-dashed border-border p-4 text-[13px] leading-relaxed text-text-tertiary'>
+								Resolved · {formatDateTime(incident.resolvedAt)}
+							</div>
+						)}
+					</div>
+				</TimelineEntry>
+			))}
+		</>
+	)
 }
