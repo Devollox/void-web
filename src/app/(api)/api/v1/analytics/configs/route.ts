@@ -1,60 +1,25 @@
+import {
+	type AnyConfigKind,
+	incrementConfigDownloads,
+	statsKeyFor,
+} from '@/services/configs'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
 import { NextResponse } from 'next/server'
 
-type AnalyticsEventType =
-	| 'status_download'
-	| 'presence_download'
-	| 'status_open'
-	| 'presence_open'
-	| 'plugin_download'
+const db = admin.database()
 
 interface AnalyticsPayload {
-	type: AnalyticsEventType
+	type: string
 	id: string
 	client?: string
 	meta?: Record<string, unknown>
 }
 
-const db = admin.database()
-
-async function incrementDownloadsPresence(configId: string): Promise<{ downloads: number }> {
-	let newDownloads = 0
-	const downloadsRef = db.ref(`presence-configs/${configId}/downloads`)
-
-	await downloadsRef.transaction((current: any) => {
-		newDownloads = (Number(current) || 0) + 1
-
-		return newDownloads
-	})
-
-	return { downloads: newDownloads }
-}
-
-async function incrementDownloadsStatus(statusId: string): Promise<{ downloads: number }> {
-	let newDownloads = 0
-	const downloadsRef = db.ref(`status-configs/${statusId}/downloads`)
-
-	await downloadsRef.transaction((current: any) => {
-		newDownloads = (Number(current) || 0) + 1
-
-		return newDownloads
-	})
-
-	return { downloads: newDownloads }
-}
-
-async function incrementDownloadsPlugin(pluginId: string): Promise<{ downloads: number }> {
-	let newDownloads = 0
-	const downloadsRef = db.ref(`plugin-configs/${pluginId}/downloads`)
-
-	await downloadsRef.transaction((current: any) => {
-		newDownloads = (Number(current) || 0) + 1
-
-		return newDownloads
-	})
-
-	return { downloads: newDownloads }
+const KIND_BY_EVENT: Record<string, AnyConfigKind> = {
+	status_download: 'status',
+	presence_download: 'presence',
+	plugin_download: 'plugin',
 }
 
 export async function POST(req: Request) {
@@ -68,70 +33,27 @@ export async function POST(req: Request) {
 			)
 		}
 
-		switch (body.type) {
-			case 'status_download': {
-				const { downloads } = await incrementDownloadsStatus(body.id)
+		const kind = KIND_BY_EVENT[body.type]
 
-				await db.ref('activity/downloads').set({
-					ts: Date.now(),
-					kind: 'status_download',
-					configId: body.id,
-					downloads,
-				})
-
-				try {
-					await redis.zadd('stats:status-downloads', {
-						score: downloads,
-						member: body.id,
-					})
-				} catch {}
-
-				break
-			}
-
-			case 'presence_download': {
-				const { downloads } = await incrementDownloadsPresence(body.id)
-
-				await db.ref('activity/downloads').set({
-					ts: Date.now(),
-					kind: 'presence_download',
-					configId: body.id,
-					downloads,
-				})
-
-				try {
-					await redis.zadd('stats:presence-downloads', {
-						score: downloads,
-						member: body.id,
-					})
-				} catch {}
-
-				break
-			}
-
-			case 'plugin_download': {
-				const { downloads } = await incrementDownloadsPlugin(body.id)
-
-				await db.ref('activity/downloads').set({
-					ts: Date.now(),
-					kind: 'plugin_download',
-					configId: body.id,
-					downloads,
-				})
-
-				try {
-					await redis.zadd('stats:plugin-downloads', {
-						score: downloads,
-						member: body.id,
-					})
-				} catch {}
-
-				break
-			}
-
-			default:
-				return NextResponse.json({ error: 'Unknown event type', type: body.type }, { status: 400 })
+		if (!kind) {
+			return NextResponse.json({ error: 'Unknown event type', type: body.type }, { status: 400 })
 		}
+
+		const downloads = await incrementConfigDownloads(kind, body.id)
+
+		await db.ref('activity/downloads').set({
+			ts: Date.now(),
+			kind: body.type,
+			configId: body.id,
+			downloads,
+		})
+
+		try {
+			await redis.zadd(statsKeyFor(kind), {
+				score: downloads,
+				member: body.id,
+			})
+		} catch {}
 
 		return NextResponse.json({ ok: true })
 	} catch (err) {

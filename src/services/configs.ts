@@ -1,115 +1,71 @@
 import { type Config, mapRawToConfig, mapRawToStatus, type Status } from '@/services/firebase'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
+import { getCachedUser, getCachedUsers } from '@/services/user-cache'
 import { type DataSnapshot } from 'firebase/database'
 
 export type ConfigKind = 'presence' | 'status'
 
-const USER_CACHE_TTL = 60 * 60
+export type AnyConfigKind = ConfigKind | 'plugin'
 
 const db = admin.database()
 
-async function loadUser(authorId: string) {
-	const redisKey = `cache:user:${authorId}`
-	const cached = await redis.get<string>(redisKey)
-
-	if (cached) {
-		try {
-			return typeof cached === 'object' ? cached : JSON.parse(cached)
-		} catch {}
+export function configRefBase(kind: AnyConfigKind): string {
+	switch (kind) {
+		case 'presence':
+			return 'presence-configs'
+		case 'status':
+			return 'status-configs'
+		default:
+			return 'plugin-configs'
 	}
+}
 
-	const snap = await db.ref(`users/${authorId}`).get()
+export function statsKeyFor(kind: AnyConfigKind): string {
+	switch (kind) {
+		case 'presence':
+			return 'stats:presence-downloads'
+		case 'status':
+			return 'stats:status-downloads'
+		default:
+			return 'stats:plugin-downloads'
+	}
+}
+
+export async function getConfigRaw(kind: AnyConfigKind, id: string): Promise<any | null> {
+	const snap = await db.ref(`${configRefBase(kind)}/${id}`).get()
 
 	if (!snap.exists()) return null
 
-	const raw = snap.val()
-	const userData = {
-		name: raw.name ?? null,
-		avatar: raw.avatar ?? null,
-		provider: raw.provider ?? null,
-		tag: raw.tag ?? null,
-		createdAt: raw.createdAt ?? null,
-		lastSeen: raw.lastSeen ?? null,
-	}
-
-	await redis.set(redisKey, JSON.stringify(userData), { ex: USER_CACHE_TTL })
-
-	return userData
+	return snap.val()
 }
 
-async function resolveUsers(authorIds: Set<string>): Promise<Record<string, any>> {
-	if (authorIds.size === 0) return {}
-
-	const ids = Array.from(authorIds)
-	const keys = ids.map(id => `cache:user:${id}`)
-	const cached = await redis.mget<string[]>(keys)
-
-	const map: Record<string, any> = {}
-	const missing: string[] = []
-
-	cached.forEach((val, i) => {
-		const id = ids[i]!
-
-		if (val) {
-			try {
-				map[id] = typeof val === 'object' ? val : JSON.parse(val)
-			} catch {
-				missing.push(id)
-			}
-		} else {
-			missing.push(id)
-		}
-	})
-
-	if (missing.length > 5) {
-		const allSnap = await db.ref('users').get()
-
-		if (allSnap.exists()) {
-			const allUsers = allSnap.val() as Record<string, any>
-
-			await Promise.all(
-				missing.map(async uid => {
-					if (!allUsers[uid]) return
-
-					const userData = {
-						name: allUsers[uid].name ?? null,
-						avatar: allUsers[uid].avatar ?? null,
-						provider: allUsers[uid].provider ?? null,
-						tag: allUsers[uid].tag ?? null,
-						createdAt: allUsers[uid].createdAt ?? null,
-						lastSeen: allUsers[uid].lastSeen ?? null,
-					}
-
-					map[uid] = userData
-					await redis.set(`cache:user:${uid}`, JSON.stringify(userData), { ex: USER_CACHE_TTL })
-				})
-			)
-		}
-	} else if (missing.length > 0) {
-		await Promise.all(
-			missing.map(async uid => {
-				const u = await loadUser(uid)
-
-				if (u) map[uid] = u
-			})
-		)
-	}
-
-	return map
+export async function loadUser(authorId: string) {
+	return getCachedUser(authorId)
 }
 
-function buildItem(
+async function resolveUsers(authorIds: Set<string>) {
+	return getCachedUsers(Array.from(authorIds))
+}
+
+export function resolveAuthorFields(
+	user: any,
+	raw: any
+): { avatar: string; name: string; tag: string | undefined } {
+	const avatar = user?.avatar || user?.image || raw?.authorAvatar || '/logo.png'
+	const name = user?.name || raw?.author || 'Unknown User'
+	const tag = user?.tag != null ? String(user.tag).padStart(4, '0') : (raw?.authorTag ?? undefined)
+
+	return { avatar, name, tag }
+}
+
+export function buildItemFromUser(
 	id: string,
 	raw: any,
-	usersMap: Record<string, any>,
+	user: any,
 	kind: ConfigKind
 ): Config | Status {
-	const authorId = raw.authorId ? String(raw.authorId) : null
-	const user = authorId ? usersMap[authorId] : null
-	const avatar = user?.avatar ?? user?.image ?? raw?.authorAvatar ?? '/logo.png'
-	const name = user?.name ?? raw?.author ?? 'Unknown User'
-	const tag = user?.tag != null ? String(user.tag).padStart(4, '0') : (raw?.authorTag ?? undefined)
+	const { avatar, name, tag } = resolveAuthorFields(user, raw)
 
 	if (kind === 'presence') {
 		const cfg = mapRawToConfig(id, raw, avatar, name)
@@ -126,6 +82,30 @@ function buildItem(
 	return st
 }
 
+function buildItem(
+	id: string,
+	raw: any,
+	usersMap: Record<string, any>,
+	kind: ConfigKind
+): Config | Status {
+	const authorId = raw.authorId ? String(raw.authorId) : null
+	const user = authorId ? usersMap[authorId] : null
+
+	return buildItemFromUser(id, raw, user, kind)
+}
+
+export async function incrementConfigDownloads(kind: AnyConfigKind, id: string): Promise<number> {
+	let downloads = 0
+
+	await db.ref(`${configRefBase(kind)}/${id}/downloads`).transaction((current: any) => {
+		downloads = (Number(current) || 0) + 1
+
+		return downloads
+	})
+
+	return downloads
+}
+
 export type FetchConfigsResult = {
 	items: Array<Config | Status>
 	total: number
@@ -138,8 +118,8 @@ export async function fetchConfigs(
 	offset = 0,
 	limit = 24
 ): Promise<FetchConfigsResult> {
-	const zKey = kind === 'presence' ? 'stats:presence-downloads' : 'stats:status-downloads'
-	const refBase = kind === 'presence' ? 'presence-configs' : 'status-configs'
+	const zKey = statsKeyFor(kind)
+	const refBase = configRefBase(kind)
 
 	const rankedIds = await redis.zrange<string[]>(zKey, 0, -1, { rev: true, offset, count: limit })
 
@@ -198,7 +178,7 @@ export async function fetchConfigs(
 
 export async function fetchPluginDownloads(id: string): Promise<number> {
 	try {
-		const snap = await db.ref(`plugin-configs/${id}`).get()
+		const snap = await db.ref(`${configRefBase('plugin')}/${id}`).get()
 
 		if (!snap.exists()) return 0
 

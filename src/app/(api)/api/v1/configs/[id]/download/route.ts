@@ -1,8 +1,6 @@
+import { type ConfigKind, getConfigRaw } from '@/services/configs'
 import { mapRawToConfig, mapRawToStatus } from '@/services/firebase'
-import { admin } from '@/services/firebase-admin'
 import { NextResponse } from 'next/server'
-
-const db = admin.database()
 
 type Params = { id: string }
 
@@ -17,8 +15,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 			)
 		}
 
-		const url = new URL(req.url)
-		const kind = url.searchParams.get('kind')
+		const kind = new URL(req.url).searchParams.get('kind')
 
 		if (kind !== 'presence' && kind !== 'status') {
 			return NextResponse.json(
@@ -27,14 +24,12 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 			)
 		}
 
-		const path = kind === 'presence' ? `presence-configs/${id}` : `status-configs/${id}`
-		const snap = await db.ref(path).get()
+		const data = await getConfigRaw(kind as ConfigKind, id)
 
-		if (!snap.exists()) {
+		if (!data) {
 			return NextResponse.json({ error: 'NotFound' }, { status: 404 })
 		}
 
-		const data = snap.val()
 		const mapped = kind === 'presence' ? mapRawToConfig(id, data) : mapRawToStatus(id, data)
 
 		const json = JSON.stringify(mapped.configData, null, 2)

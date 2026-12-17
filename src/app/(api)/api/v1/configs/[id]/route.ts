@@ -1,11 +1,12 @@
-import { mapRawToConfig, mapRawToPlugin, mapRawToStatus } from '@/services/firebase'
-import { admin } from '@/services/firebase-admin'
-import { redis } from '@/services/redis'
+import {
+	buildItemFromUser,
+	type ConfigKind,
+	getConfigRaw,
+	loadUser,
+	resolveAuthorFields,
+} from '@/services/configs'
+import { mapRawToPlugin } from '@/services/firebase'
 import { NextResponse } from 'next/server'
-import { type ConfigKind } from '../route'
-
-const db = admin.database()
-const USER_CACHE_TTL = 60
 
 type Params = { id: string }
 
@@ -21,92 +22,39 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 		}
 
 		const kindParam = new URL(req.url).searchParams.get('kind')
-		const kind = kindParam as ConfigKind | 'plugin' | null
 
-		if (kind !== 'presence' && kind !== 'status' && kind !== 'plugin') {
+		if (kindParam !== 'presence' && kindParam !== 'status' && kindParam !== 'plugin') {
 			return NextResponse.json(
 				{ error: 'InvalidKind', message: 'kind query param is required' },
 				{ status: 400 }
 			)
 		}
 
-		const targetRef =
-			kind === 'presence'
-				? `presence-configs/${id}`
-				: kind === 'status'
-					? `status-configs/${id}`
-					: `plugin-configs/${id}`
+		const kind = kindParam as ConfigKind | 'plugin'
+		const data = await getConfigRaw(kind, id)
 
-		const snap = await db.ref(targetRef).get()
-
-		if (!snap.exists()) {
+		if (!data) {
 			return NextResponse.json({ error: 'NotFound' }, { status: 404 })
 		}
 
-		const data = snap.val()
 		const authorId = data?.authorId ? String(data.authorId) : null
+		const user = authorId ? await loadUser(authorId) : null
 
-		let user: any = null
+		if (kind === 'plugin') {
+			const { avatar, name, tag } = resolveAuthorFields(user, data)
+			const plugin = mapRawToPlugin(id, {
+				...data,
+				author: name,
+				authorAvatar: avatar,
+				authorTag: tag,
+			})
 
-		if (authorId) {
-			const redisKey = `cache:user:${authorId}`
-			const cachedUserJson = await redis.get<string>(redisKey)
-
-			if (cachedUserJson) {
-				try {
-					user = typeof cachedUserJson === 'object' ? cachedUserJson : JSON.parse(cachedUserJson)
-				} catch {
-					user = null
-				}
-			}
-
-			if (!user) {
-				const userSnap = await db.ref(`users/${authorId}`).get()
-
-				if (userSnap.exists()) {
-					const raw = userSnap.val()
-
-					user = {
-						name: raw.name ?? null,
-						avatar: raw.avatar ?? null,
-						provider: raw.provider ?? null,
-						tag: raw.tag ?? null,
-						createdAt: raw.createdAt ?? null,
-						lastSeen: raw.lastSeen ?? null,
-					}
-					await redis.set(redisKey, JSON.stringify(user), { ex: USER_CACHE_TTL })
-				}
-			}
+			return NextResponse.json(plugin, { status: 200 })
 		}
 
-		const avatar = user?.avatar || user?.image || data?.authorAvatar || '/logo.png'
-		const name = user?.name || data?.author || 'Unknown User'
-		const tag = user?.tag ? String(user.tag).padStart(4, '0') : data?.authorTag || undefined
+		const item = buildItemFromUser(id, data, user, kind)
 
-		if (kind === 'presence') {
-			const config = mapRawToConfig(id, data, avatar, name)
-
-			config.authorTag = tag
-
-			return NextResponse.json(config, { status: 200 })
-		}
-
-		if (kind === 'status') {
-			const status = mapRawToStatus(id, data, avatar, name)
-
-			status.authorTag = tag
-
-			return NextResponse.json(status, { status: 200 })
-		}
-
-		const plugin = mapRawToPlugin(id, {
-			...data,
-			author: name,
-			authorAvatar: avatar,
-			authorTag: tag,
-		})
-
-		return NextResponse.json(plugin, { status: 200 })
+		return NextResponse.json(item, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
 

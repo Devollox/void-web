@@ -1,9 +1,14 @@
+import {
+	type GithubReleasePayload,
+	type LatestReleaseInfo,
+	type OsPlatform,
+	parseOsPlatform,
+	selectAsset,
+} from '@/services/github'
 import { githubHeaders } from '@/lib/github-headers'
 import { NextResponse } from 'next/server'
-import { type LatestReleaseInfo } from '../../../v1/github/releases/route'
-import { type GithubReleasePayload, type OsPlatform, selectAsset } from '../../../v2/github/releases/route'
 
-async function fetchLatestReleaseFromGithub(platform: OsPlatform): Promise<LatestReleaseInfo> {
+async function fetchLatestUpdateRelease(platform: OsPlatform): Promise<LatestReleaseInfo> {
 	const headers = githubHeaders()
 
 	const [resApp, resUpdates] = await Promise.all([
@@ -49,13 +54,9 @@ export async function POST(req: Request) {
 	try {
 		const body = (await req.json()) as GithubReleasePayload
 
-		let platform: OsPlatform = 'windows'
+		let platform: OsPlatform = parseOsPlatform(body?.platform)
 
-		if (body.platform === 'macos' || body.platform === 'linux') {
-			platform = body.platform
-		}
-
-		const info = await fetchLatestReleaseFromGithub(platform)
+		const info = await fetchLatestUpdateRelease(platform)
 
 		return NextResponse.json(info, { status: 200 })
 	} catch (err) {

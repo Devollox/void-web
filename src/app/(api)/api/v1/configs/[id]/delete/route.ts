@@ -1,7 +1,7 @@
+import { type ConfigKind, configRefBase, statsKeyFor } from '@/services/configs'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
 import { NextResponse } from 'next/server'
-import type { ConfigKind } from '../../route'
 
 const db = admin.database()
 
@@ -27,7 +27,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<Params> | Para
 			)
 		}
 
-		const configRefPath = kind === 'presence' ? `presence-configs/${id}` : `status-configs/${id}`
+		const configRefPath = `${configRefBase(kind)}/${id}`
 		const configSnap = await db.ref(configRefPath).get()
 
 		if (!configSnap.exists()) {
@@ -47,21 +47,14 @@ export async function DELETE(req: Request, ctx: { params: Promise<Params> | Para
 			)
 		}
 
-		const updates: Record<string, any> = {}
-
-		if (kind === 'presence') {
-			updates[`presence-configs/${id}`] = null
-			updates[`users/${authorId}/configs/presence/${id}`] = null
-		} else {
-			updates[`status-configs/${id}`] = null
-			updates[`users/${authorId}/configs/status/${id}`] = null
+		const updates: Record<string, any> = {
+			[configRefPath]: null,
+			[`users/${authorId}/configs/${kind}/${id}`]: null,
 		}
 
 		await db.ref().update(updates)
 
-		const zKey = kind === 'presence' ? 'stats:presence-downloads' : 'stats:status-downloads'
-
-		await redis.zrem(zKey, id)
+		await redis.zrem(statsKeyFor(kind), id)
 
 		await redis.del(`cache:user:${authorId}`)
 

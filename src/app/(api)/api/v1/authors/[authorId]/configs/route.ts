@@ -1,26 +1,9 @@
-import { admin } from '@/services/firebase-admin'
+import { loadAuthorConfigs } from '@/services/authors'
 import { redis } from '@/services/redis'
 import { NextResponse } from 'next/server'
 
-const db = admin.database()
-
 type Params = {
 	authorId: string
-}
-
-interface UserRaw {
-	name?: string | null
-	avatar?: string | null
-	image?: string | null
-	tag?: string | null
-	authorTag?: string | null
-	provider?: string | null
-	createdAt?: number | null
-	lastSeen?: number | null
-	configs?: {
-		presence?: Record<string, boolean>
-		status?: Record<string, boolean>
-	} | null
 }
 
 function getClientIp(req: Request): string {
@@ -71,106 +54,6 @@ async function registerFail(ip: string) {
 	if (fails >= 10) {
 		await redis.set(blockKey, 1, { ex: 600 })
 		await redis.del(failKey)
-	}
-}
-
-async function loadAuthorConfigs(authorId: string) {
-	const userSnap = await db.ref(`users/${authorId}`).get()
-
-	if (!userSnap.exists()) {
-		return null
-	}
-
-	const rawData = userSnap.val() as UserRaw
-
-	const presenceMap = rawData.configs?.presence || {}
-	const statusMap = rawData.configs?.status || {}
-
-	const presenceIds = Object.keys(presenceMap).filter(id => presenceMap[id])
-	const statusIds = Object.keys(statusMap).filter(id => statusMap[id])
-
-	const [presenceSnaps, statusSnaps] = await Promise.all([
-		Promise.all(presenceIds.map(id => db.ref(`presence-configs/${id}`).get())),
-		Promise.all(statusIds.map(id => db.ref(`status-configs/${id}`).get())),
-	])
-
-	const avatarFromUser = rawData.avatar || rawData.image || '/logo.png'
-	const tagFromUser = rawData.tag || rawData.authorTag || null
-	const authorName = rawData.name || 'Unknown User'
-	const formattedTag = tagFromUser ? String(tagFromUser).padStart(4, '0') : undefined
-
-	const presenceConfigs = presenceSnaps
-		.map((snap, idx) => {
-			if (!snap.exists()) return null
-
-			const id = presenceIds[idx]
-			const raw = snap.val()
-
-			const averageColors: string[] =
-				Array.isArray(raw.averageColors) && raw.averageColors.length > 0
-					? raw.averageColors
-					: raw.averageColor
-						? [raw.averageColor]
-						: ['#5b5b5b']
-
-			return {
-				id,
-				title: raw.title || 'Unnamed',
-				author: authorName,
-				authorId,
-				authorAvatar: avatarFromUser,
-				authorTag: formattedTag,
-				downloads: typeof raw.downloads === 'number' ? raw.downloads : 0,
-				description: raw.description || '',
-				averageColors,
-				configData: raw.configData || {
-					cycles: [{ details: 'Idling in the void', state: 'Just vibing' }],
-					imageCycles: [],
-					buttonPairs: [],
-				},
-				uploadedAt: raw.uploadedAt || 0,
-			}
-		})
-		.filter((cfg): cfg is NonNullable<typeof cfg> => cfg !== null)
-
-	const statusConfigs = statusSnaps
-		.map((snap, idx) => {
-			if (!snap.exists()) return null
-
-			const id = statusIds[idx]
-			const raw = snap.val()
-
-			return {
-				id,
-				title: raw.title || 'Unnamed',
-				author: authorName,
-				authorId,
-				authorAvatar: avatarFromUser,
-				authorTag: formattedTag,
-				downloads: typeof raw.downloads === 'number' ? raw.downloads : 0,
-				description: raw.description || '',
-				configData: raw.configData || { statusCycles: [] },
-				uploadedAt: raw.uploadedAt || 0,
-			}
-		})
-		.filter((st): st is NonNullable<typeof st> => st !== null)
-
-	return {
-		user: {
-			id: authorId,
-			name: rawData.name || null,
-			avatar: avatarFromUser || null,
-			tag: formattedTag || null,
-			provider: rawData.provider || null,
-			createdAt: rawData.createdAt || null,
-			lastSeen: rawData.lastSeen || null,
-			configs: {
-				presence: Object.fromEntries(presenceConfigs.map(cfg => [cfg.id, true])),
-				status: Object.fromEntries(statusConfigs.map(cfg => [cfg.id, true])),
-			},
-		},
-		presenceConfigs,
-		statusConfigs,
 	}
 }
 

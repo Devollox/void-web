@@ -1,4 +1,3 @@
-import { redis } from '@/services/redis'
 import {
 	ACTION_HEADERS,
 	ACTION_TICKET_MAX_BODY,
@@ -8,7 +7,8 @@ import {
 	isRecord,
 	type ActionPayload,
 } from '@/services/action-ticket'
-import { type NextRequest, NextResponse } from 'next/server'
+import { redis } from '@/services/redis'
+import { NextResponse, type NextRequest } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
