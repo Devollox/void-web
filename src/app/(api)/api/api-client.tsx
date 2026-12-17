@@ -136,7 +136,7 @@ export function ApiDocsClient({ initialEndpoints }: { initialEndpoints: ApiEndpo
 	const v0 = filtered.filter(e => !e.path.match(/^\/v\d+\//))
 
 	return (
-		<div className='flex flex-col gap-6'>
+		<>
 			<SearchBar
 				value={searchTerm}
 				onChange={setSearchTerm}
@@ -144,13 +144,15 @@ export function ApiDocsClient({ initialEndpoints }: { initialEndpoints: ApiEndpo
 				count={filtered.length}
 				countLabel={searchTerm ? `of ${initialEndpoints.length}` : 'endpoints'}
 			/>
-			<VersionSection label='v3' endpoints={v3} />
-			<VersionSection label='v2' endpoints={v2} />
-			<VersionSection label='v1' endpoints={v1} />
-			<VersionSection label='v0 / other' endpoints={v0} />
-			<p className='text-[13px] text-text-muted'>
-				Endpoints scanned automatically from route files. All responses are JSON.
-			</p>
-		</div>
+			<div className='flex flex-col gap-6'>
+				<VersionSection label='v3' endpoints={v3} />
+				<VersionSection label='v2' endpoints={v2} />
+				<VersionSection label='v1' endpoints={v1} />
+				<VersionSection label='v0 / other' endpoints={v0} />
+				<p className='text-[13px] text-text-muted'>
+					Endpoints scanned automatically from route files. All responses are JSON.
+				</p>
+			</div>
+		</>
 	)
 }
