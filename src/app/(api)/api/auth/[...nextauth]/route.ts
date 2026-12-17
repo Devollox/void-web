@@ -51,6 +51,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 		signIn: '/signin',
 	},
 	callbacks: {
+		async redirect({ url, baseUrl }) {
+			if (url.startsWith('/')) return url
+
+			try {
+				const parsed = new URL(url)
+
+				if (parsed.origin === baseUrl) return url
+			} catch {}
+
+			return baseUrl
+		},
 		async jwt({ token, account, user, profile }) {
 			if (account && (user || profile)) {
 				token.accessToken = (account as any).access_token

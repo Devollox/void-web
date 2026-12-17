@@ -1,12 +1,14 @@
-import { createHash, randomBytes } from 'node:crypto'
-import { type NextRequest, NextResponse } from 'next/server'
-import { redis } from '@/services/redis'
 import { auth } from '@/app/(api)/api/auth/[...nextauth]/route'
+import { redis } from '@/services/redis'
+import { type NextRequest, NextResponse } from 'next/server'
+import { createHash, randomBytes } from 'node:crypto'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 const DESKTOP_ATTEMPT_TTL = 600
+const COOKIE_NAME = 'desktop_redirect_uri'
+const COOKIE_MAX_AGE = 300
 
 function isState(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(value)
@@ -50,29 +52,80 @@ export async function GET(request: NextRequest) {
 	const codeChallengeMethod = params.get('code_challenge_method')
 	const redirectUri = params.get('redirect_uri')
 
-	const validatedRedirectUri = readLoopbackRedirect(redirectUri)
-
 	if (
 		!state ||
 		!isState(state) ||
 		!codeChallenge ||
 		!isChallenge(codeChallenge) ||
-		codeChallengeMethod !== 'S256' ||
-		!validatedRedirectUri
+		codeChallengeMethod !== 'S256'
 	) {
 		return NextResponse.redirect(
 			new URL('/desktop/connect/error?code=invalid_request', request.nextUrl.origin)
 		)
 	}
 
+	// Если redirect_uri пришёл — валидируем и ставим cookie
+	// Если нет — читаем из cookie (вернулись после sign in)
+	let validatedRedirectUri: string | null = null
+
+	if (redirectUri) {
+		validatedRedirectUri = readLoopbackRedirect(redirectUri)
+
+		if (!validatedRedirectUri) {
+			return NextResponse.redirect(
+				new URL('/desktop/connect/error?code=invalid_request', request.nextUrl.origin)
+			)
+		}
+	} else {
+		validatedRedirectUri = readLoopbackRedirect(request.cookies.get(COOKIE_NAME)?.value ?? null)
+
+		if (!validatedRedirectUri) {
+			return NextResponse.redirect(
+				new URL('/desktop/connect/error?code=invalid_request', request.nextUrl.origin)
+			)
+		}
+	}
+
 	const session = await auth()
 
 	if (!session?.user) {
+		const callbackUrl = new URL('/api/auth/desktop/connect', request.nextUrl.origin)
+
+		callbackUrl.searchParams.set('state', state)
+		callbackUrl.searchParams.set('code_challenge', codeChallenge)
+		callbackUrl.searchParams.set('code_challenge_method', 'S256')
+
 		const signInUrl = new URL('/api/auth/signin', request.nextUrl.origin)
 
-		signInUrl.searchParams.set('callbackUrl', request.nextUrl.pathname + request.nextUrl.search)
+		signInUrl.searchParams.set('callbackUrl', callbackUrl.pathname + callbackUrl.search)
 
-		return NextResponse.redirect(signInUrl)
+		const response = NextResponse.redirect(signInUrl)
+
+		response.cookies.set(COOKIE_NAME, validatedRedirectUri, {
+			httpOnly: true,
+			sameSite: 'lax',
+			path: '/api/auth/desktop/connect',
+			maxAge: COOKIE_MAX_AGE,
+		})
+
+		return response
+	}
+
+	return handleAuthorized(request, state, codeChallenge, validatedRedirectUri)
+}
+
+async function handleAuthorized(
+	request: NextRequest,
+	state: string,
+	codeChallenge: string,
+	redirectUri: string
+): Promise<NextResponse> {
+	const session = await auth()
+
+	if (!session?.user) {
+		return NextResponse.redirect(
+			new URL('/desktop/connect/error?code=unauthorized', request.nextUrl.origin)
+		)
 	}
 
 	const authorId = String(session.user.id ?? '').trim()
@@ -99,7 +152,7 @@ export async function GET(request: NextRequest) {
 		authorId,
 		state,
 		codeChallenge,
-		redirectUri: validatedRedirectUri,
+		redirectUri,
 		status: 'pending',
 		profile,
 		expiresAt: Date.now() + DESKTOP_ATTEMPT_TTL * 1000,
@@ -109,7 +162,7 @@ export async function GET(request: NextRequest) {
 		ex: DESKTOP_ATTEMPT_TTL,
 	})
 
-	const callbackUrl = new URL(validatedRedirectUri)
+	const callbackUrl = new URL(redirectUri)
 
 	callbackUrl.searchParams.set('ticket', ticket)
 	callbackUrl.searchParams.set('state', state)
@@ -118,5 +171,15 @@ export async function GET(request: NextRequest) {
 
 	successUrl.searchParams.set('callback', callbackUrl.toString())
 
-	return NextResponse.redirect(successUrl)
+	const response = NextResponse.redirect(successUrl)
+
+	// Чистим cookie
+	response.cookies.set(COOKIE_NAME, '', {
+		httpOnly: true,
+		sameSite: 'lax',
+		path: '/api/auth/desktop/connect',
+		maxAge: 0,
+	})
+
+	return response
 }

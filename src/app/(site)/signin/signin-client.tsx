@@ -30,7 +30,7 @@ function getRedirectTo(): string {
 			DESKTOP_CONNECT_PATH,
 			'/auth/desktop',
 			'/auth/desktop/connect',
-			'/desktop/connect',
+			'/api/auth/desktop/connect',
 			'/api/desktop/connect',
 			'/api/v1/desktop/connect',
 		].includes(target.pathname)

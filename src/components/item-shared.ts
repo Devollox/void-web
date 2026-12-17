@@ -156,7 +156,7 @@ export function useOpenInApp(kind: ItemKind) {
 			const timeout = window.setTimeout(() => ctrl.abort(), 15000)
 
 			try {
-				const res = await fetch('/api/action/ticket', {
+				const res = await fetch('/api/auth/desktop/action/ticket', {
 					method: 'POST',
 					credentials: 'same-origin',
 					cache: 'no-store',
