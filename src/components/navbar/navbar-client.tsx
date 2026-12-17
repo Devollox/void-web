@@ -16,8 +16,8 @@ const navLinks = [
 ]
 
 const rightLinks = [
-	{ href: '/discord', label: 'Discord' },
-	{ href: '/github', label: 'GitHub' },
+	{ href: 'https://discord.gg/9FEkxGPPmu', label: 'Discord' },
+	{ href: 'https://github.com/Devollox/void-presence', label: 'GitHub' },
 ]
 
 const linkCls = cn(
