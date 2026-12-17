@@ -1,41 +1,15 @@
 import { auth } from '@api/auth/[...nextauth]/route'
 import Page from '@/components/page'
+import { PageHero } from '@/components/ui/page-hero'
+import { loadAuthorConfigs } from '@/services/authors'
 import type { Metadata } from 'next'
 import { ProfileContainerClient } from './profile-container-client'
 import { SaveUserOnMount } from './save-user-on-mount'
-import { PageHero } from '@/components/ui/page-hero'
 
 export const metadata: Metadata = {
 	title: 'Your profile',
 	description:
 		'View your Void Presence profile, session details, and all configs linked to your Author ID.',
-}
-
-type AuthorConfigsResponse = {
-	user: {
-		id: string
-		name: string | null
-		avatar: string | null
-		tag: string | null
-		provider: string | null
-		createdAt: number | null
-		lastSeen: number | null
-	} | null
-	presenceConfigs: any[]
-	statusConfigs: any[]
-}
-
-async function fetchSelfConfigs(userId: string): Promise<AuthorConfigsResponse | null> {
-	if (!userId) return null
-
-	const res = await fetch(
-		`${process.env.NEXTAUTH_URL}/api/v1/authors/${encodeURIComponent(userId)}/configs`,
-		{ method: 'GET', cache: 'no-store', headers: { 'Content-Type': 'application/json' } }
-	)
-
-	if (!res.ok) return null
-
-	return (await res.json()) as AuthorConfigsResponse
 }
 
 export default async function ProfilePage() {
@@ -62,9 +36,8 @@ export default async function ProfilePage() {
 		)
 	}
 
-	const user = session.user
-	const userId = String(user.id ?? '')
-	const configsData = await fetchSelfConfigs(userId)
+	const userId = String(session.user.id ?? '')
+	const configsData = await loadAuthorConfigs(userId)
 
 	return (
 		<Page>
@@ -73,7 +46,7 @@ export default async function ProfilePage() {
 			<ProfileContainerClient
 				initialConfigs={configsData?.presenceConfigs ?? []}
 				initialStatuses={configsData?.statusConfigs ?? []}
-				user={user}
+				user={session.user}
 				session={session}
 				userId={userId}
 				tag={configsData?.user?.tag ?? null}

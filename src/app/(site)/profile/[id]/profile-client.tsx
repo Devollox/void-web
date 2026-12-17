@@ -7,6 +7,12 @@ import { onValue, ref } from 'firebase/database'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { filterConfigs } from '../profile-configs-client'
 
+type ActivitySnapshot = {
+	configs?: { ts?: number; configId?: string }
+	downloads?: { ts?: number; configId?: string; type?: 'presence_download' | 'status_download' }
+	profiles?: { ts?: number; configId?: string }
+}
+
 type Props = {
 	presenceConfigs: Config[]
 	statusConfigs: Status[]
@@ -74,7 +80,7 @@ export function ProfileClient({ presenceConfigs, statusConfigs, profileTag, user
 		const unsubscribe = onValue(ref(db, 'activity'), snapshot => {
 			if (cancelled) return
 
-			const val = snapshot.val() as any
+			const val = snapshot.val() as ActivitySnapshot | null
 
 			if (!val) return
 

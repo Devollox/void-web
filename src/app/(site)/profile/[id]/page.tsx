@@ -1,6 +1,6 @@
 import Page from '@/components/page'
 import { PageHero } from '@/components/ui/page-hero'
-import type { AuthorConfigsResponse } from '@/services/firebase'
+import { resolveAuthorByUsername } from '@/services/authors'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ProfileClient } from './profile-client'
@@ -14,23 +14,7 @@ type Props = {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
 	const { id } = await props.params
-
 	return { title: `Profile · ${decodeURIComponent(id)}` }
-}
-
-async function fetchAuthorConfigs(
-	username: string,
-	tag: string
-): Promise<AuthorConfigsResponse | null> {
-	const params = new URLSearchParams({ username, tag })
-	const res = await fetch(
-		`${process.env.NEXTAUTH_URL}/api/v1/authors/resolve?${params.toString()}`,
-		{ method: 'GET', cache: 'no-store' }
-	)
-
-	if (!res.ok) return null
-
-	return (await res.json()) as AuthorConfigsResponse
 }
 
 export default async function ProfileByIdPage(props: Props) {
@@ -40,7 +24,6 @@ export default async function ProfileByIdPage(props: Props) {
 	const username = decodeURIComponent(id)
 
 	let profileTag = ''
-
 	if (typeof sp.tag === 'string') {
 		profileTag = sp.tag
 	} else if (username.includes('#')) {
@@ -49,12 +32,11 @@ export default async function ProfileByIdPage(props: Props) {
 
 	const cleanUsername = username.split('#')[0] ?? username
 
-	const data = await fetchAuthorConfigs(cleanUsername, profileTag)
-
+	const data = await resolveAuthorByUsername(cleanUsername, profileTag)
 	if (!data) notFound()
 
 	const displayName = data.user?.name || cleanUsername || 'User'
-	const avatarUrl = data.user?.avatar || (data.user as any)?.image || null
+	const avatarUrl = data.user?.avatar || null
 
 	return (
 		<Page>

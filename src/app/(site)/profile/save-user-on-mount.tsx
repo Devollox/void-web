@@ -1,5 +1,6 @@
 'use client'
 
+import { type Session } from 'next-auth'
 import { useSession } from 'next-auth/react'
 import { useEffect, useRef } from 'react'
 
@@ -14,7 +15,7 @@ export function normalizeTag(tag?: string): string | null {
 
 export function SaveUserOnMount() {
 	const { data: session, status } = useSession()
-	const user = session?.user as any
+	const user = session?.user as Session['user'] & { provider?: string }
 	const sentRef = useRef(false)
 
 	useEffect(() => {

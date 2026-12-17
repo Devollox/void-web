@@ -7,7 +7,7 @@ import { signOut } from 'next-auth/react'
 import { normalizeTag } from './save-user-on-mount'
 
 type Props = {
-	user: any
+	user: Session['user']
 	authorID: number | string
 	session: Session
 	lastConfig: Config | null

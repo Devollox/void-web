@@ -1,4 +1,5 @@
 import { githubHeaders } from '@/lib/github-headers'
+import { fetchPluginDownloads } from '@/services/configs'
 import type { Plugin } from '@/services/firebase'
 import type { Metadata } from 'next'
 import { PluginsSection } from './plugins-section'
@@ -22,7 +23,6 @@ const MANIFEST_URL =
 async function fetchManifestPlugins(): Promise<Plugin[]> {
 	try {
 		const res = await fetch(MANIFEST_URL, {
-			cache: 'force-cache',
 			next: { revalidate: 300 },
 			headers: githubHeaders(),
 		})
@@ -37,21 +37,6 @@ async function fetchManifestPlugins(): Promise<Plugin[]> {
 	}
 }
 
-async function fetchFirebasePlugin(id: string): Promise<Plugin | null> {
-	try {
-		const res = await fetch(
-			`${process.env.NEXTAUTH_URL}/api/v1/configs/${encodeURIComponent(id)}?kind=plugin`,
-			{ cache: 'no-store' }
-		)
-
-		if (!res.ok) return null
-
-		return (await res.json()) as Plugin
-	} catch {
-		return null
-	}
-}
-
 const githubAvatarCache = new Map<string, string>()
 
 async function fetchGithubAvatar(username: string): Promise<string | null> {
@@ -59,12 +44,7 @@ async function fetchGithubAvatar(username: string): Promise<string | null> {
 
 	try {
 		const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
-			headers: {
-				Accept: 'application/vnd.github+json',
-				...(process.env.GITHUB_TOKEN
-					? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
-					: {}),
-			},
+			headers: githubHeaders(),
 			next: { revalidate: 86400 },
 		})
 
@@ -85,26 +65,24 @@ export default async function PluginsPage() {
 	const manifestPlugins = await fetchManifestPlugins()
 
 	const uniqueAuthors = [...new Set(manifestPlugins.map(p => p.author).filter(Boolean))]
-	const avatarResults = await Promise.all(
-		uniqueAuthors.map(async author => ({ author, avatar: await fetchGithubAvatar(author) }))
-	)
+
+	const [avatarResults, downloadsResults] = await Promise.all([
+		Promise.all(
+			uniqueAuthors.map(async author => ({ author, avatar: await fetchGithubAvatar(author) }))
+		),
+		Promise.all(
+			manifestPlugins.map(async p => ({ id: p.id, downloads: await fetchPluginDownloads(p.id) }))
+		),
+	])
+
 	const avatarMap = new Map(avatarResults.map(r => [r.author, r.avatar]))
+	const downloadsMap = new Map(downloadsResults.map(r => [r.id, r.downloads]))
 
-	const merged: Plugin[] = []
-
-	for (const p of manifestPlugins) {
-		const fb = await fetchFirebasePlugin(p.id)
-
-		merged.push({
-			...p,
-			downloads:
-				fb?.downloads ??
-				(typeof (p as any).downloads === 'number'
-					? (p as any).downloads
-					: parseInt(String((p as any).downloads ?? '0')) || 0),
-			authorAvatar: avatarMap.get(p.author) ?? p.authorAvatar ?? null,
-		})
-	}
+	const merged: Plugin[] = manifestPlugins.map(p => ({
+		...p,
+		downloads: downloadsMap.get(p.id) ?? (typeof p.downloads === 'number' ? p.downloads : 0),
+		authorAvatar: avatarMap.get(p.author) ?? p.authorAvatar ?? null,
+	}))
 
 	return <PluginsSection initialPlugins={merged} />
 }

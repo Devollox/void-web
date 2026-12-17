@@ -1,4 +1,5 @@
-import { type Config } from '@/services/firebase'
+import { fetchConfigs } from '@/services/configs'
+import type { Config } from '@/services/firebase'
 import type { Metadata } from 'next'
 import { ConfigsSection } from './presence-section'
 
@@ -24,42 +25,17 @@ export const metadata: Metadata = {
 	},
 }
 
-type PresenceConfig = Config
-
-type FetchResponse = {
-	items: PresenceConfig[]
-	total: number
-	offset: number
-	limit: number
-}
-
 const INITIAL_LIMIT = 12
-
-async function fetchInitialPresence(): Promise<FetchResponse> {
-	const res = await fetch(`${process.env.NEXTAUTH_URL}/api/v1/configs`, {
-		method: 'POST',
-		cache: 'no-store',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ kind: 'presence', offset: 0, limit: INITIAL_LIMIT }),
-	})
-
-	if (!res.ok) {
-		return { items: [], total: 0, offset: 0, limit: INITIAL_LIMIT }
-	}
-
-	return (await res.json()) as FetchResponse
-}
 
 export default async function ConfigsPage(props: PageProps) {
 	const { q = '' } = await props.searchParams
-	const searchTerm = q || ''
 
-	const initial = await fetchInitialPresence()
+	const initial = await fetchConfigs('presence', 0, INITIAL_LIMIT)
 
 	return (
 		<ConfigsSection
-			initialSearchTerm={searchTerm}
-			initialConfigs={initial.items}
+			initialSearchTerm={q || ''}
+			initialConfigs={initial.items as Config[]}
 			initialTotal={initial.total}
 			initialLimit={initial.limit}
 		/>

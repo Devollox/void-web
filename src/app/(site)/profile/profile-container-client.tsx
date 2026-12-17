@@ -1,25 +1,30 @@
 'use client'
 
-import { db, type Config, type Status } from '@/services/firebase'
+import {
+	db,
+	type AuthorConfigsResponse,
+	type Config,
+	type Status,
+} from '@/services/firebase'
 import { onValue, ref } from 'firebase/database'
 import type { Session } from 'next-auth'
 import { useEffect, useMemo, useState } from 'react'
 import { ProfileConfigsClient } from './profile-configs-client'
 import { ProfileDetailsClient } from './profile-details-client'
 
+type ActivitySnapshot = {
+	configs?: { ts: number }
+	downloads?: { ts: number }
+	profiles?: { ts: number }
+}
+
 type Props = {
 	initialConfigs: Config[]
 	initialStatuses: Status[]
-	user: any
+	user: Session['user']
 	session: Session
 	userId: string
 	tag?: string | null
-}
-
-type AuthorConfigsResponse = {
-	user: any | null
-	presenceConfigs: Config[]
-	statusConfigs: Status[]
 }
 
 export function ProfileContainerClient({
@@ -62,7 +67,7 @@ export function ProfileContainerClient({
 		const unsubscribe = onValue(activityRef, snapshot => {
 			if (cancelled) return
 
-			const val = snapshot.val() as any
+			const val = snapshot.val() as ActivitySnapshot | null
 
 			if (!val) return
 
