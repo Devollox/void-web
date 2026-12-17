@@ -178,14 +178,6 @@ export const metadata: Metadata = {
 		siteName: 'Void Presence',
 		description:
 			'Manage advanced Discord Rich Presence with profiles, buttons, status cycles, and custom images.',
-		images: [
-			{
-				url: '/preview.png',
-				width: 1200,
-				height: 630,
-				alt: 'Devollox',
-			},
-		],
 	},
 	twitter: {
 		card: 'summary_large_image',
