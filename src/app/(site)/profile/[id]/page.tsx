@@ -14,6 +14,7 @@ type Props = {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
 	const { id } = await props.params
+
 	return { title: `Profile · ${decodeURIComponent(id)}` }
 }
 
@@ -24,6 +25,7 @@ export default async function ProfileByIdPage(props: Props) {
 	const username = decodeURIComponent(id)
 
 	let profileTag = ''
+
 	if (typeof sp.tag === 'string') {
 		profileTag = sp.tag
 	} else if (username.includes('#')) {
@@ -33,6 +35,7 @@ export default async function ProfileByIdPage(props: Props) {
 	const cleanUsername = username.split('#')[0] ?? username
 
 	const data = await resolveAuthorByUsername(cleanUsername, profileTag)
+
 	if (!data) notFound()
 
 	const displayName = data.user?.name || cleanUsername || 'User'
