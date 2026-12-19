@@ -1,9 +1,9 @@
 'use client'
 
+import { Incident } from '@/app/(api)/api/v1/incidents/route'
+import { DayData, ServiceUptime } from '@/app/(api)/api/v1/uptime/compute'
 import { useEffect, useState } from 'react'
 import styles from './uptime-chart.module.scss'
-import { Incident } from '@/app/(api)/api/v1/incidents/route'
-import { ServiceUptime, DayData } from '@/app/(api)/api/v1/uptime/route'
 
 interface UptimeData {
 	webhook: ServiceUptime
