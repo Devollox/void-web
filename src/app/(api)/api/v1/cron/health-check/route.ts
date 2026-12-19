@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
 	const [webhookOk, botOk] = await Promise.all([checkWebhook(), checkBot()])
 
 	const [prevRaw, rawIncidents] = await Promise.all([
-		redis.get<UptimeData | string>('uptime:cache'),
+		redis.get<UptimeData | string>('uptime'),
 		redis.lrange<string>('incidents', 0, 9),
 	])
 
@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
 		parseIncidents(rawIncidents)
 	)
 
-	await redis.set('uptime:cache', uptimeData)
+	await redis.set('uptime', uptimeData)
 
 	return NextResponse.json({
 		ok: true,
