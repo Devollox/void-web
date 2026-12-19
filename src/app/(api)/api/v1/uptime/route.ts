@@ -7,9 +7,11 @@ export async function GET() {
 
 	if (cached) {
 		const data = typeof cached === 'string' ? JSON.parse(cached) : cached
+
 		return NextResponse.json(data)
 	}
 
 	const data = await computeUptimeData()
+
 	return NextResponse.json(data)
 }
