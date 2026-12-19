@@ -1,7 +1,7 @@
 'use client'
 
 import { type Incident } from '@/app/(api)/api/v1/incidents/route'
-import { type DayData, type ServiceUptime } from '@/app/(api)/api/v1/uptime/route'
+import { type DayData, type ServiceUptime } from '@/app/(api)/api/v1/uptime/compute'
 import { TimelineEntry } from '@/components/ui/timeline-entry'
 import { useEffect, useState } from 'react'
 
