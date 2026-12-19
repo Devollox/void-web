@@ -13,5 +13,7 @@ export async function GET() {
 
 	const data = await computeUptimeData()
 
+	await redis.set('uptime:cache', data, { ex: 300 })
+
 	return NextResponse.json(data)
 }
