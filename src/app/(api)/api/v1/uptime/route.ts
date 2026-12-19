@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { computeUptimeData, type UptimeData } from './compute'
 
 export async function GET() {
-	const stored = await redis.get<UptimeData | string>('uptime:cache')
+	const stored = await redis.get<UptimeData | string>('uptime')
 
 	if (stored) {
 		const data = typeof stored === 'string' ? JSON.parse(stored) : stored
@@ -13,7 +13,7 @@ export async function GET() {
 
 	const data = await computeUptimeData()
 
-	await redis.set('uptime:cache', data)
+	await redis.set('uptime', data)
 
 	return NextResponse.json(data)
 }
