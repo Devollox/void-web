@@ -32,16 +32,19 @@ async function getServiceUptime(service: string): Promise<ServiceUptime> {
 
 	for (let i = 89; i >= 0; i--) {
 		const d = new Date(now)
+
 		d.setDate(d.getDate() - i)
 		keys.push(`uptime:${service}:${getDayKey(d)}`)
 	}
 
 	const pipe = redis.pipeline()
+
 	keys.forEach(key => pipe.lrange(key, 0, -1))
 	const results = (await pipe.exec()) as (string[] | null)[]
 
 	for (let i = 0; i < 90; i++) {
 		const d = new Date(now)
+
 		d.setDate(d.getDate() - (89 - i))
 		const date = getDayKey(d)
 		const entries = results[i] ?? []
@@ -81,6 +84,7 @@ async function getServiceUptime(service: string): Promise<ServiceUptime> {
 				typeof lastEntry === 'string'
 					? (JSON.parse(lastEntry) as { ok: boolean })
 					: (lastEntry as { ok: boolean })
+
 			current = parsed.ok
 		} catch {
 			current = true
