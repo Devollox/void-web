@@ -1,5 +1,6 @@
 import { redis } from '@/services/redis'
-import { NextRequest, NextResponse } from 'next/server'
+import { computeUptimeData } from '../../uptime/compute'
+import { type NextRequest, NextResponse } from 'next/server'
 
 const WEBHOOK_HEALTH_URL = 'https://webhooks.voidpresence.com/health'
 
@@ -53,6 +54,9 @@ export async function GET(req: NextRequest) {
 		redis.ltrim(`uptime:bot:${dayKey}`, 0, 287),
 		redis.expire(`uptime:bot:${dayKey}`, 60 * 60 * 24 * 92),
 	])
+
+	const uptimeData = await computeUptimeData()
+	await redis.set('uptime:cache', JSON.stringify(uptimeData), { ex: 60 * 10 })
 
 	return NextResponse.json({
 		ok: true,
