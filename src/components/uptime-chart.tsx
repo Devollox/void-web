@@ -60,7 +60,11 @@ function uptimeColor(uptime: number): string {
 }
 
 function formatDate(dateStr: string) {
-	return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 function formatDateTime(dateStr: string) {
