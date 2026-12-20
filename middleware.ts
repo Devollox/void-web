@@ -45,6 +45,28 @@ export function middleware(req: NextRequest) {
 
 	const isWebhookPath = url.pathname === '/webhooks'
 
+	const MAIN_PATHS = [
+		'/download',
+		'/configs',
+		'/plugins',
+		'/changelog',
+		'/docs',
+		'/presence',
+		'/statuses',
+		'/privacy',
+		'/terms',
+	]
+
+	const isMainPath = MAIN_PATHS.some(
+		path => url.pathname === path || url.pathname.startsWith(`${path}/`)
+	)
+
+	if ((isStatusSubdomain || isApiSubdomain || isWebhookSubdomain) && isMainPath) {
+		const mainOrigin = isDev ? 'http://localhost:3000' : 'https://voidpresence.com'
+
+		return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, mainOrigin), 307)
+	}
+
 	if (!isWebhookSubdomain && isWebhookPath) {
 		const webhookUrl = isDev
 			? new URL('http://localhost:3000/webhooks')
@@ -131,7 +153,7 @@ export function middleware(req: NextRequest) {
 	if (isStatusPath) {
 		const subPath = url.pathname.replace(/^\/status/, '') || '/'
 		const statusUrl = isDev
-			? new URL(`http://localhost:3001${subPath}${url.search}`)
+			? new URL(`http://localhost:3000${subPath}${url.search}`)
 			: new URL(`https://status.voidpresence.com${subPath}${url.search}`)
 
 		return NextResponse.redirect(statusUrl, 307)
