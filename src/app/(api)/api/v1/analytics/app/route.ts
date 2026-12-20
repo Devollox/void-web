@@ -85,3 +85,22 @@ export async function POST(req: NextRequest) {
 		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
 	}
 }
+
+export async function GET() {
+	try {
+		const [downloadsSnap, visitorsSnap] = await Promise.all([
+			db.ref('stats/downloads').get(),
+			db.ref('stats/visitors').get(),
+		])
+
+		return NextResponse.json({
+			ok: true,
+			downloads: normalizeCounterValue(downloadsSnap.val()),
+			visitors: normalizeCounterValue(visitorsSnap.val()),
+		})
+	} catch (err) {
+		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
+		return NextResponse.json({ error: 'Internal error', message }, { status: 500 })
+	}
+}
