@@ -232,7 +232,7 @@
 html,
 main {
 	scrollbar-width: thin;
-	scrollbar-color: var(--color-gray-30) transparent;
+	scrollbar-color: #2c2d30 transparent;
 }
 
 @supports not (scrollbar-color: auto) {
