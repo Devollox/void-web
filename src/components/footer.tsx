@@ -19,8 +19,8 @@ const FOOTER_SECTIONS: FooterSection[] = [
 		links: [
 			{ label: 'Download', href: '/download' },
 			{ label: 'Configs', href: '/configs' },
-			{ label: 'Plugins', href: '/plugins', isNew: true },
-			{ label: 'Changelog', href: '/changelog' },
+			{ label: 'Plugins', href: '/plugins' },
+			{ label: 'Changelog', href: '/changelog', isNew: true },
 		],
 	},
 	{
@@ -34,14 +34,13 @@ const FOOTER_SECTIONS: FooterSection[] = [
 			{ label: 'Status', href: '/status' },
 			{ label: 'API', href: '/api' },
 			{ label: 'Webhooks', href: '/webhooks' },
-			{ label: 'Releases', href: 'https://github.com', external: true },
 		],
 	},
 	{
 		title: 'Connect',
 		links: [
-			{ label: 'Discord', href: 'https://discord.gg', external: true },
-			{ label: 'GitHub', href: 'https://github.com', external: true },
+			{ label: 'Discord', href: 'https://discord.gg/9FEkxGPPmu', external: true },
+			{ label: 'GitHub', href: 'https://github.com/Devollox/void-presence', external: true },
 			{ label: 'Email', href: 'mailto:me@voidpresence.com', external: true },
 			{ label: 'Devollox', href: 'https://devollox.com', external: true },
 		],
