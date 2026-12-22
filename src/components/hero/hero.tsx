@@ -41,7 +41,7 @@ export default async function Hero() {
 				/>
 			</div>
 
-			<HeroVideo src='https://framerusercontent.com/assets/ejDJI6YCqjhk88qIQ858e36L04E.mp4' />
+			<HeroVideo src='/motion.mp4' />
 		</section>
 	)
 }
