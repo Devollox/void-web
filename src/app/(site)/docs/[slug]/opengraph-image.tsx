@@ -1,5 +1,5 @@
-import { generateOgImage, OG_CONTENT_TYPE, OG_SIZE } from '@/lib/og-image'
 import { getDoc } from '@/lib/docs'
+import { generateOgImage, OG_CONTENT_TYPE, OG_SIZE } from '@/lib/og-image'
 
 export const runtime = 'nodejs'
 export const size = OG_SIZE
