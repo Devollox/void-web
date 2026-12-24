@@ -1,4 +1,4 @@
-<img width="3844" height="793" alt="banner" src="https://github.com/user-attachments/assets/eea692df-b300-45de-8acb-03ab75cfdf3c" />
+<img width="1200" height="315" alt="preview (1)" src="https://github.com/user-attachments/assets/1b47a5a6-a385-4005-9475-13bd9e7457f7" />
 
 > **Void Presence Web** – The website for [Void Presence](https://github.com/Devollox/void-presence): browse community configs, install plugins, manage your profile, and access the public API.
 
@@ -108,7 +108,7 @@ Environment variables go in `.env.local` — see `.env.local` for required keys 
 Made with ❤️ by [Devollox](https://github.com/Devollox)
 
 <p align="left">
-  <img width="128" height="128" alt="avatar" src="https://github.com/user-attachments/assets/32b65183-a39c-4871-bb37-5fbe01ecaade" />
+  <img width="128" height="128" alt="avatar" src="https://github.com/user-attachments/assets/f8ef652d-2f86-4976-a4b1-9c1e5802c4d4" />
 </p>
 
 > **Void Presence** – Control your Discord presence. Own your story.
