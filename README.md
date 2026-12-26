@@ -1,4 +1,4 @@
-<img width="3844" height="793" alt="banner" src="https://github.com/user-attachments/assets/ff426959-a128-41bc-922c-a971a877fce9" />
+<img width="1200" height="315" alt="preview (1)" src="https://github.com/user-attachments/assets/1b47a5a6-a385-4005-9475-13bd9e7457f7" />
 
 > **Void Presence Web** – The website for [Void Presence](https://github.com/Devollox/void-presence): browse community configs, install plugins, manage your profile, and access the public API.
 
