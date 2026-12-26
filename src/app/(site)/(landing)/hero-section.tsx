@@ -12,20 +12,18 @@ export function NotificationBanner() {
 			<div className={styles.notification_dot} />
 			<div className={styles.notification_content}>
 				<span className={styles.notification_title}>
-					On the way to <strong>1,000</strong> downloads.
+					The new ecosystem redesign is ready — launching <strong>December 31</strong>.
 				</span>
 
 				<span className={styles.notification_subtitle}>
-					The <strong>Configs</strong> and <strong>Plugins</strong> tabs are temporarily unavailable
-					while I rework the app’s authorization system. They’ll be back once the new authentication
-					flow is ready.
+					A fresh look for the app, website, installer, and updater is finished and drops on{' '}
+					<strong>December 31</strong>.
 					<br />
-					Thank you for being here. To mark this milestone, I’m also working on a fresh look for the
-					app, website, installer, and updater.
+					The <strong>Configs</strong> and <strong>Plugins</strong> tabs remain temporarily
+					unavailable while I finish reworking the app’s authorization system, and will return with
+					the new authentication flow.
 					<br />
-					With a lot on my plate right now, the redesign may arrive a little after we reach 1,000.
-					I’m taking the time to get the details right.
-					<br />
+					Thank you for your support on the road to <strong>1,000</strong> downloads.{' '}
 					<a
 						href='/post/new-redesign.png'
 						className={styles.notification_link}
