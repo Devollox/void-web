@@ -17,7 +17,7 @@ export function NotificationBanner() {
 
 				<span className={styles.notification_subtitle}>
 					A fresh look for the app, website, installer, and updater is finished and drops on{' '}
-					<strong>December 31</strong>.
+					<strong>January 1</strong>.
 					<br />
 					The <strong>Configs</strong> and <strong>Plugins</strong> tabs remain temporarily
 					unavailable while I finish reworking the app’s authorization system, and will return with
