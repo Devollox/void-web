@@ -24,7 +24,7 @@ export default function BottomCta() {
 				</Link>
 
 				<a
-					href='https://github.com'
+					href='https://github.com/Devollox/void-presence'
 					target='_blank'
 					rel='noreferrer'
 					className='group flex min-h-[340px] flex-col justify-between bg-bg-tertiary p-8 transition-colors duration-200 hover:bg-bg-elevated sm:min-h-[400px] sm:p-10 lg:col-span-7'
