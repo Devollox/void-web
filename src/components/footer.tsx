@@ -18,14 +18,11 @@ const FOOTER_SECTIONS: FooterSection[] = [
 		title: 'Product',
 		links: [
 			{ label: 'Download', href: '/download' },
-			{ label: 'Configs', href: '/configs' },
+			{ label: 'Presence', href: '/presence' },
+			{ label: 'Statuses', href: '/statuses' },
 			{ label: 'Plugins', href: '/plugins' },
 			{ label: 'Changelog', href: '/changelog', isNew: true },
 		],
-	},
-	{
-		title: 'Plugins',
-		links: [{ label: 'Plugin API', href: '/docs/plugins' }],
 	},
 	{
 		title: 'Resources',
@@ -58,7 +55,7 @@ export default async function Footer() {
 	const status = await getSystemStatus()
 
 	return (
-		<footer className='relative mt-32 bg-bg'>
+		<footer className='relative mt-[calc(8rem-var(--header-height))] bg-bg'>
 			<div
 				aria-hidden='true'
 				className='pointer-events-none absolute top-0 left-1/2 w-screen -translate-x-1/2 border-t border-border'
