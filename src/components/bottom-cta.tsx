@@ -6,7 +6,7 @@ export default function BottomCta() {
 		<section className='mx-auto w-full max-w-(--homepage-max-width) px-5 pt-24 sm:px-[var(--homepage-padding-inset)] sm:pt-32'>
 			<div className='grid w-full grid-cols-1 overflow-hidden rounded-lg border-border lg:grid-cols-12'>
 				<Link
-					href='/configs'
+					href='/presence'
 					className='group flex min-h-[340px] flex-col justify-between bg-gray-94 p-8 transition-colors duration-200 hover:bg-text sm:min-h-[400px] sm:p-10 lg:col-span-5'
 				>
 					<p className='max-w-[300px] text-[22px] leading-[1.25] font-medium tracking-[-0.015em] text-text-dark sm:text-[26px]'>
