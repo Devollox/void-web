@@ -1,4 +1,4 @@
-<img width="1200" height="315" alt="preview (1)" src="https://github.com/user-attachments/assets/1b47a5a6-a385-4005-9475-13bd9e7457f7" />
+<img width="3844" height="793" alt="banner" src="https://github.com/user-attachments/assets/eea692df-b300-45de-8acb-03ab75cfdf3c" />
 
 > **Void Presence Web** – The website for [Void Presence](https://github.com/Devollox/void-presence): browse community configs, install plugins, manage your profile, and access the public API.
 
@@ -12,21 +12,21 @@ Void Presence Web is a Next.js application that serves as the hub for the Void P
 
 ## Pages
 
-| Route | Description |
-|---|---|
-| `/` | Landing page |
-| `/presence` | Browse community Rich Presence configs |
+| Route            | Description                                                |
+| ---------------- | ---------------------------------------------------------- |
+| `/`              | Landing page                                               |
+| `/presence`      | Browse community Rich Presence configs                     |
 | `/presence/[id]` | Config details — preview, download JSON, copy to clipboard |
-| `/statuses` | Browse community custom Discord statuses |
-| `/statuses/[id]` | Status details — preview, download, copy |
-| `/plugins` | Community plugins — browse and install with one click |
-| `/plugins/docs` | Full plugin development documentation |
-| `/profile` | Your profile — uploaded configs, Author ID |
-| `/profile/[id]` | Public profile page |
-| `/download` | Download Void Presence app, changelog |
-| `/schedule` | Release history and download stats |
-| `/docs` | General documentation |
-| `/api` | Public API docs (v0, v1) |
+| `/statuses`      | Browse community custom Discord statuses                   |
+| `/statuses/[id]` | Status details — preview, download, copy                   |
+| `/plugins`       | Community plugins — browse and install with one click      |
+| `/plugins/docs`  | Full plugin development documentation                      |
+| `/profile`       | Your profile — uploaded configs, Author ID                 |
+| `/profile/[id]`  | Public profile page                                        |
+| `/download`      | Download Void Presence app, changelog                      |
+| `/schedule`      | Release history and download stats                         |
+| `/docs`          | General documentation                                      |
+| `/api`           | Public API docs (v0, v1)                                   |
 
 ---
 
@@ -94,21 +94,17 @@ Environment variables go in `.env.local` — see `.env.local` for required keys 
 ## Security & data
 
 **What is stored:**
+
 - Config data — button pairs, status cycles, image cycles (`buttonPairs`, `cycles`, `imageCycles`)
 - Metadata — title, description, upload timestamp, download counter
 - Author name — your display handle
 
 **What is never stored:**
+
 - Discord tokens, passwords, or OAuth keys
 - Personal messages or Discord account data
 - System files or arbitrary local data
 
 ---
-
-Made with ❤️ by [Devollox](https://github.com/Devollox)
-
-<p align="left">
-  <img width="128" height="128" alt="avatar" src="https://github.com/user-attachments/assets/f8ef652d-2f86-4976-a4b1-9c1e5802c4d4" />
-</p>
 
 > **Void Presence** – Control your Discord presence. Own your story.
