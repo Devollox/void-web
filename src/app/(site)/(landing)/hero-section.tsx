@@ -12,7 +12,7 @@ export function NotificationBanner() {
 			<div className={styles.notification_dot} />
 			<div className={styles.notification_content}>
 				<span className={styles.notification_title}>
-					The new ecosystem redesign is ready — launching <strong>December 31</strong>.
+					The new ecosystem redesign is ready — launching <strong>January 1</strong>.
 				</span>
 
 				<span className={styles.notification_subtitle}>
