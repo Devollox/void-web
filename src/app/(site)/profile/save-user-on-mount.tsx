@@ -27,7 +27,7 @@ export function SaveUserOnMount() {
 
 		sentRef.current = true
 
-		fetch('/api/auth/users/sync', {
+		fetch('/api/v1/auth/users/sync', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({

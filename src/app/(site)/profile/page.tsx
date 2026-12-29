@@ -1,7 +1,7 @@
 import Page from '@/components/page'
 import { PageHero } from '@/components/ui/page-hero'
 import { loadAuthorConfigs } from '@/services/authors'
-import { auth } from '@api/auth/[...nextauth]/route'
+import { auth } from '@api/v1/auth/[...nextauth]/route'
 import type { Metadata } from 'next'
 import { ProfileContainerClient } from './profile-container-client'
 import { SaveUserOnMount } from './save-user-on-mount'

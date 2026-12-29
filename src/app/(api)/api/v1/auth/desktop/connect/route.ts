@@ -1,4 +1,4 @@
-import { auth } from '@/app/(api)/api/auth/[...nextauth]/route'
+import { auth } from '@/app/(api)/api/v1/auth/[...nextauth]/route'
 import { redis } from '@/services/redis'
 import { type NextRequest, NextResponse } from 'next/server'
 import { createHash, randomBytes } from 'node:crypto'
@@ -9,6 +9,9 @@ export const runtime = 'nodejs'
 const DESKTOP_ATTEMPT_TTL = 600
 const COOKIE_NAME = 'desktop_redirect_uri'
 const COOKIE_MAX_AGE = 300
+const MAIN_ORIGIN =
+	process.env.NODE_ENV === 'production' ? 'https://voidpresence.com' : 'http://localhost:3000'
+const COOKIE_DOMAIN = process.env.AUTH_COOKIE_DOMAIN?.trim() || undefined
 
 function isState(value: unknown): value is string {
 	return typeof value === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(value)
@@ -60,7 +63,7 @@ export async function GET(request: NextRequest) {
 		codeChallengeMethod !== 'S256'
 	) {
 		return NextResponse.redirect(
-			new URL('/desktop/connect/error?code=invalid_request', request.nextUrl.origin)
+			new URL('/desktop/connect/error?code=invalid_request', MAIN_ORIGIN)
 		)
 	}
 
@@ -73,7 +76,7 @@ export async function GET(request: NextRequest) {
 
 		if (!validatedRedirectUri) {
 			return NextResponse.redirect(
-				new URL('/desktop/connect/error?code=invalid_request', request.nextUrl.origin)
+				new URL('/desktop/connect/error?code=invalid_request', MAIN_ORIGIN)
 			)
 		}
 	} else {
@@ -81,7 +84,7 @@ export async function GET(request: NextRequest) {
 
 		if (!validatedRedirectUri) {
 			return NextResponse.redirect(
-				new URL('/desktop/connect/error?code=invalid_request', request.nextUrl.origin)
+				new URL('/desktop/connect/error?code=invalid_request', MAIN_ORIGIN)
 			)
 		}
 	}
@@ -89,13 +92,13 @@ export async function GET(request: NextRequest) {
 	const session = await auth()
 
 	if (!session?.user) {
-		const callbackUrl = new URL('/api/auth/desktop/connect', request.nextUrl.origin)
+		const callbackUrl = new URL('/api/v1/auth/desktop/connect', MAIN_ORIGIN)
 
 		callbackUrl.searchParams.set('state', state)
 		callbackUrl.searchParams.set('code_challenge', codeChallenge)
 		callbackUrl.searchParams.set('code_challenge_method', 'S256')
 
-		const signInUrl = new URL('/api/auth/signin', request.nextUrl.origin)
+		const signInUrl = new URL('/api/v1/auth/signin', MAIN_ORIGIN)
 
 		signInUrl.searchParams.set('callbackUrl', callbackUrl.pathname + callbackUrl.search)
 
@@ -104,18 +107,18 @@ export async function GET(request: NextRequest) {
 		response.cookies.set(COOKIE_NAME, validatedRedirectUri, {
 			httpOnly: true,
 			sameSite: 'lax',
-			path: '/api/auth/desktop/connect',
+			path: '/api/v1/auth/desktop/connect',
 			maxAge: COOKIE_MAX_AGE,
+			...(COOKIE_DOMAIN ? { domain: COOKIE_DOMAIN } : {}),
 		})
 
 		return response
 	}
 
-	return handleAuthorized(request, state, codeChallenge, validatedRedirectUri)
+	return handleAuthorized(state, codeChallenge, validatedRedirectUri)
 }
 
 async function handleAuthorized(
-	request: NextRequest,
 	state: string,
 	codeChallenge: string,
 	redirectUri: string
@@ -124,7 +127,7 @@ async function handleAuthorized(
 
 	if (!session?.user) {
 		return NextResponse.redirect(
-			new URL('/desktop/connect/error?code=unauthorized', request.nextUrl.origin)
+			new URL('/desktop/connect/error?code=unauthorized', MAIN_ORIGIN)
 		)
 	}
 
@@ -132,7 +135,7 @@ async function handleAuthorized(
 
 	if (!authorId) {
 		return NextResponse.redirect(
-			new URL('/desktop/connect/error?code=unauthorized', request.nextUrl.origin)
+			new URL('/desktop/connect/error?code=unauthorized', MAIN_ORIGIN)
 		)
 	}
 
@@ -167,7 +170,7 @@ async function handleAuthorized(
 	callbackUrl.searchParams.set('ticket', ticket)
 	callbackUrl.searchParams.set('state', state)
 
-	const successUrl = new URL('/desktop/connect/success', request.nextUrl.origin)
+	const successUrl = new URL('/desktop/connect/success', MAIN_ORIGIN)
 
 	successUrl.searchParams.set('callback', callbackUrl.toString())
 
@@ -177,8 +180,9 @@ async function handleAuthorized(
 	response.cookies.set(COOKIE_NAME, '', {
 		httpOnly: true,
 		sameSite: 'lax',
-		path: '/api/auth/desktop/connect',
+		path: '/api/v1/auth/desktop/connect',
 		maxAge: 0,
+		...(COOKIE_DOMAIN ? { domain: COOKIE_DOMAIN } : {}),
 	})
 
 	return response

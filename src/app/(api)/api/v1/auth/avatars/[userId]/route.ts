@@ -43,7 +43,7 @@ export async function GET(req: Request, ctx: { params: Promise<Params> | Params 
 			}
 		}
 
-		if (!realDiscordAvatarUrl || realDiscordAvatarUrl.startsWith('/api/auth/avatars')) {
+		if (!realDiscordAvatarUrl || realDiscordAvatarUrl.startsWith('/api/v1/auth/avatars')) {
 			return NextResponse.redirect(new URL('/logo.png', req.url), 302)
 		}
 

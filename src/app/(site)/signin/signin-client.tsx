@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 
 type Provider = 'google' | 'discord' | 'github'
 
-const DESKTOP_CONNECT_PATH = '/api/auth/desktop/connect'
+const DESKTOP_CONNECT_PATH = '/api/v1/auth/desktop/connect'
 
 function getRedirectTo(): string {
 	const params = new URLSearchParams(window.location.search)
@@ -30,7 +30,7 @@ function getRedirectTo(): string {
 			DESKTOP_CONNECT_PATH,
 			'/auth/desktop',
 			'/auth/desktop/connect',
-			'/api/auth/desktop/connect',
+			'/api/v1/auth/desktop/connect',
 			'/api/desktop/connect',
 			'/api/v1/desktop/connect',
 		].includes(target.pathname)

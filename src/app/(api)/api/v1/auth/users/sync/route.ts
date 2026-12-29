@@ -2,7 +2,7 @@ import { encryptUserId } from '@/lib/crypto'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
 import { NextResponse } from 'next/server'
-import { auth } from '../../../auth/[...nextauth]/route'
+import { auth } from '@api/v1/auth/[...nextauth]/route'
 
 const db = admin.database()
 
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
 		const cleanAvatarUrl = avatar && avatar.trim() ? avatar : (existingUser?.rawAvatar ?? '')
 		const encryptedToken = encryptUserId(userId)
 		const proxiedAvatarUrl = cleanAvatarUrl
-			? `/api/auth/avatars/${encodeURIComponent(encryptedToken)}`
+			? `/api/v1/auth/avatars/${encodeURIComponent(encryptedToken)}`
 			: '/logo.png'
 
 		const updatedUser: UserRecord = {

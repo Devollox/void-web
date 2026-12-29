@@ -88,10 +88,18 @@ export function middleware(req: NextRequest) {
 		}
 	}
 
+	const isLegacyAuthApiCall = url.pathname === '/api/auth' || url.pathname.startsWith('/api/auth/')
+
+	if (isLegacyAuthApiCall) {
+		url.pathname = `/api/v1/auth${url.pathname.slice('/api/auth'.length)}`
+
+		return addCorsHeaders(NextResponse.rewrite(url), origin)
+	}
+
 	if (isStatusSubdomain) {
 		const pathname = url.pathname
 
-		if (pathname === '/api/auth' || pathname.startsWith('/api/auth/')) {
+		if (pathname === '/api/v1/auth' || pathname.startsWith('/api/v1/auth/')) {
 			return NextResponse.next()
 		}
 
@@ -147,7 +155,7 @@ export function middleware(req: NextRequest) {
 		return NextResponse.next()
 	}
 
-	const isAuthApiCall = url.pathname === '/api/auth' || url.pathname.startsWith('/api/auth/')
+	const isAuthApiCall = url.pathname === '/api/v1/auth' || url.pathname.startsWith('/api/v1/auth/')
 
 	const isMainDomainApiCall =
 		(url.pathname === '/api' || url.pathname.startsWith('/api/')) && !isAuthApiCall

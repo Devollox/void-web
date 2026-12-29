@@ -18,5 +18,5 @@ export default async function DesktopConnectPage({ searchParams }: Props) {
 		}
 	}
 
-	redirect(`/api/auth/desktop/connect?${query.toString()}`)
+	redirect(`/api/v1/auth/desktop/connect?${query.toString()}`)
 }

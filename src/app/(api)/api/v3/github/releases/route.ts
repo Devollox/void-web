@@ -1,3 +1,4 @@
+import { githubHeaders } from '@/lib/github-headers'
 import {
 	type GithubReleasePayload,
 	type LatestReleaseInfo,
@@ -5,7 +6,6 @@ import {
 	parseOsPlatform,
 	selectAsset,
 } from '@/services/github'
-import { githubHeaders } from '@/lib/github-headers'
 import { NextResponse } from 'next/server'
 
 async function fetchLatestUpdateRelease(platform: OsPlatform): Promise<LatestReleaseInfo> {
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 	try {
 		const body = (await req.json()) as GithubReleasePayload
 
-		let platform: OsPlatform = parseOsPlatform(body?.platform)
+		const platform: OsPlatform = parseOsPlatform(body?.platform)
 
 		const info = await fetchLatestUpdateRelease(platform)
 

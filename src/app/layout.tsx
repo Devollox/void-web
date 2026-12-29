@@ -1,4 +1,4 @@
-﻿import { auth } from '@api/auth/[...nextauth]/route'
+﻿import { auth } from '@api/v1/auth/[...nextauth]/route'
 import '@styles/globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'

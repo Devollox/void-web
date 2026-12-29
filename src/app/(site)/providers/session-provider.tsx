@@ -13,7 +13,7 @@ export function NextAuthProvider({
 	session?: Session | null
 }) {
 	return (
-		<SessionProvider session={session}>
+		<SessionProvider session={session} basePath='/api/v1/auth'>
 			<UseFirebaseAuth />
 			{children}
 		</SessionProvider>
