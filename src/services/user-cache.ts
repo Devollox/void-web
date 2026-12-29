@@ -8,6 +8,7 @@ export const USER_CACHE_TTL = 60 * 60
 export interface CachedUser {
 	name: string | null
 	avatar: string | null
+	rawAvatar: string | null
 	image: string | null
 	provider: string | null
 	tag: string | null
@@ -27,6 +28,7 @@ function fromRaw(raw: Record<string, any>): CachedUser {
 	return {
 		name: raw.name ?? null,
 		avatar: raw.avatar ?? null,
+		rawAvatar: raw.rawAvatar ?? null,
 		image: raw.image ?? null,
 		provider: raw.provider ?? null,
 		tag: raw.tag ?? null,

@@ -1,8 +1,8 @@
 import { encryptUserId } from '@/lib/crypto'
 import { admin } from '@/services/firebase-admin'
 import { redis } from '@/services/redis'
-import { NextResponse } from 'next/server'
 import { auth } from '@api/v1/auth/[...nextauth]/route'
+import { NextResponse } from 'next/server'
 
 const db = admin.database()
 
