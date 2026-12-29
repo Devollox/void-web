@@ -7,7 +7,29 @@ import DiscordProvider from 'next-auth/providers/discord'
 import GitHub from 'next-auth/providers/github'
 import Google from 'next-auth/providers/google'
 
+const cookieDomain = process.env.AUTH_COOKIE_DOMAIN?.trim() || undefined
+
+const secureCookies = process.env.AUTH_COOKIE_SECURE
+	? process.env.AUTH_COOKIE_SECURE === 'true'
+	: process.env.NODE_ENV === 'production'
+
+const cookiePrefix = secureCookies ? '__Secure-' : ''
+const sessionTokenName = `${cookiePrefix}authjs.session-token${cookieDomain ? '-shared' : ''}`
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
+	trustHost: true,
+	cookies: {
+		sessionToken: {
+			name: sessionTokenName,
+			options: {
+				httpOnly: true,
+				sameSite: 'lax',
+				path: '/',
+				secure: secureCookies,
+				...(cookieDomain ? { domain: cookieDomain } : {}),
+			},
+		},
+	},
 	adapter: UpstashRedisAdapter(redis),
 	providers: [
 		GitHub({

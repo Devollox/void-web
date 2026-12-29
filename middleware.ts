@@ -3,7 +3,18 @@ import { NextResponse } from 'next/server'
 
 const ALLOWED_ORIGINS = new Set([
 	'https://voidpresence.com',
-	...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+	'https://api.voidpresence.com',
+	'https://status.voidpresence.com',
+	'https://webhooks.voidpresence.com',
+	...(process.env.NODE_ENV !== 'production'
+		? [
+				'http://localhost:3000',
+				'http://localhost:4321',
+				'http://api.localhost:3000',
+				'http://status.localhost:3000',
+				'http://webhooks.localhost:3000',
+			]
+		: []),
 ])
 
 const CORS_METHODS = 'GET, POST, PUT, DELETE, OPTIONS'
@@ -79,6 +90,10 @@ export function middleware(req: NextRequest) {
 
 	if (isStatusSubdomain) {
 		const pathname = url.pathname
+
+		if (pathname === '/api/auth' || pathname.startsWith('/api/auth/')) {
+			return NextResponse.next()
+		}
 
 		if (pathname.startsWith('/api/')) {
 			const cleanPath = pathname.replace(/^\/api/, '')
