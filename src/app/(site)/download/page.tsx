@@ -143,7 +143,7 @@ async function DownloadContent() {
 function DownloadSkeleton() {
 	return (
 		<div className='mx-auto w-full max-w-[var(--homepage-max-width)] px-5 pb-24 sm:px-[var(--homepage-padding-inset)]'>
-			<div className='-mx-5 mb-16 h-44 w-auto animate-pulse rounded-lg bg-bg-tertiary sm:-mx-[var(--homepage-padding-inset)]' />
+			<div className='mb-16 h-44 w-auto animate-pulse rounded-lg bg-bg-tertiary' />
 			<div className='h-48 w-full animate-pulse rounded-lg bg-bg-tertiary' />
 		</div>
 	)
