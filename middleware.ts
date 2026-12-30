@@ -57,6 +57,7 @@ export function middleware(req: NextRequest) {
 	const isWebhookPath = url.pathname === '/webhooks'
 
 	const MAIN_PATHS = [
+		'/profile',
 		'/download',
 		'/configs',
 		'/plugins',
