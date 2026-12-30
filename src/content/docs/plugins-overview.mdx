@@ -1,0 +1,44 @@
+---
+title: Plugins overview
+description: Install community plugins or write your own for Void Presence.
+---
+
+# Plugins
+
+Void Presence is built around a **plugin architecture**. Every feature — default text cycles, hardware stats, SMTC music detection — is a plugin. You can install community plugins or write your own in plain JavaScript.
+
+## Plugin directory
+
+Plugins live in `%APPDATA%\Void Presence\plugins\`. Drop a `.js` file or a folder with `index.js` there — the app hot-loads it instantly, no restart required.
+
+## Builtin plugins
+
+| Plugin | Priority | Exclusive | Description |
+| --- | --- | --- | --- |
+| `default` | 0 | No | Text cycles, images, buttons — the main presence config |
+| `hardware` | 50 | Yes | CPU / GPU / RAM overlay via worker thread |
+| `smtc` | 70 | No | Music & video detection via Windows SMTC |
+
+## Priority system
+
+Every tick the engine picks exactly one plugin to show in Discord:
+
+1. **Pass 1** — exclusive plugins only, highest priority first. If one has a non-null payload, use it and stop.
+2. **Pass 2** — all enabled plugins, highest priority first. First non-null payload wins.
+3. If nothing returned a payload — Discord presence is cleared.
+
+Use `priority > 70` to override all builtin plugins.
+
+## Hot-reload
+
+The app watches the `plugins/` directory with `fs.watch`. When a file changes:
+
+- **Added or changed** — old instance is stopped, file is `require()`d fresh (cache cleared), plugin re-registered.
+- **Removed** — plugin is stopped and unregistered. No restart needed.
+- **Load error** — error is logged, plugin stays unregistered. Fix and save to retry.
+
+Changes are debounced by 500ms to handle editors that write files in multiple steps.
+
+## Install from community
+
+Go to [/plugins](/plugins), find a plugin and click **Install in app**. The site requests a signed one-time ticket and opens a `voidpresence://action?ticket=…` deep link. The app verifies the ticket with the server before downloading anything.

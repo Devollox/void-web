@@ -54,11 +54,13 @@ export async function fetchAllReleases(repo: string): Promise<FetchAllResult> {
 		}
 
 		const data = await res.json()
+
 		if (!Array.isArray(data) || data.length === 0) break
 
 		all.push(...data)
 
 		if (data.length < perPage) break
+
 		page++
 	}
 
@@ -75,32 +77,43 @@ export function mapReleaseAssets(rawAssets: any[]): ReleaseAsset[] {
 		.sort((a: ReleaseAsset, b: ReleaseAsset) => {
 			const isInstaller = (name: string) => {
 				const n = name.toLowerCase()
+
 				return n.endsWith('.exe') || n.endsWith('.dmg') || n.endsWith('.deb') || n.endsWith('.rpm')
 			}
 			const aInst = isInstaller(a.name)
 			const bInst = isInstaller(b.name)
+
 			if (aInst && !bInst) return -1
+
 			if (bInst && !aInst) return 1
+
 			return 0
 		})
 }
 
 export function formatDate(input: string) {
 	if (!input) return 'Unknown'
+
 	const date = new Date(input)
+
 	if (Number.isNaN(date.getTime())) return input
+
 	return date.toISOString().slice(0, 10)
 }
 
 export function getSortDate(release: { publishedAt: string; date: string }): Date {
 	if (release.publishedAt) {
 		const d = new Date(release.publishedAt)
+
 		if (!Number.isNaN(d.getTime())) return d
 	}
+
 	if (release.date !== 'Unknown') {
 		const d = new Date(release.date)
+
 		if (!Number.isNaN(d.getTime())) return d
 	}
+
 	return new Date(0)
 }
 
@@ -120,6 +133,7 @@ export function applyBuildTagPriority<
 		else if (tag === 'pre-release' || tag === 'prerelease') type = 'pre-release'
 
 		if (!type) return release
+
 		return { ...release, type }
 	})
 }

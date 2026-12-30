@@ -3,7 +3,18 @@ import { NextResponse } from 'next/server'
 
 const ALLOWED_ORIGINS = new Set([
 	'https://voidpresence.com',
-	...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+	'https://api.voidpresence.com',
+	'https://status.voidpresence.com',
+	'https://webhooks.voidpresence.com',
+	...(process.env.NODE_ENV !== 'production'
+		? [
+				'http://localhost:3000',
+				'http://localhost:4321',
+				'http://api.localhost:3000',
+				'http://status.localhost:3000',
+				'http://webhooks.localhost:3000',
+			]
+		: []),
 ])
 
 const CORS_METHODS = 'GET, POST, PUT, DELETE, OPTIONS'
@@ -45,6 +56,28 @@ export function middleware(req: NextRequest) {
 
 	const isWebhookPath = url.pathname === '/webhooks'
 
+	const MAIN_PATHS = [
+		'/download',
+		'/configs',
+		'/plugins',
+		'/changelog',
+		'/docs',
+		'/presence',
+		'/statuses',
+		'/privacy',
+		'/terms',
+	]
+
+	const isMainPath = MAIN_PATHS.some(
+		path => url.pathname === path || url.pathname.startsWith(`${path}/`)
+	)
+
+	if ((isStatusSubdomain || isApiSubdomain || isWebhookSubdomain) && isMainPath) {
+		const mainOrigin = isDev ? 'http://localhost:3000' : 'https://voidpresence.com'
+
+		return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, mainOrigin), 307)
+	}
+
 	if (!isWebhookSubdomain && isWebhookPath) {
 		const webhookUrl = isDev
 			? new URL('http://localhost:3000/webhooks')
@@ -55,8 +88,20 @@ export function middleware(req: NextRequest) {
 		}
 	}
 
+	const isLegacyAuthApiCall = url.pathname === '/api/auth' || url.pathname.startsWith('/api/auth/')
+
+	if (isLegacyAuthApiCall) {
+		url.pathname = `/api/v1/auth${url.pathname.slice('/api/auth'.length)}`
+
+		return addCorsHeaders(NextResponse.rewrite(url), origin)
+	}
+
 	if (isStatusSubdomain) {
 		const pathname = url.pathname
+
+		if (pathname === '/api/v1/auth' || pathname.startsWith('/api/v1/auth/')) {
+			return NextResponse.next()
+		}
 
 		if (pathname.startsWith('/api/')) {
 			const cleanPath = pathname.replace(/^\/api/, '')
@@ -110,7 +155,7 @@ export function middleware(req: NextRequest) {
 		return NextResponse.next()
 	}
 
-	const isAuthApiCall = url.pathname === '/api/auth' || url.pathname.startsWith('/api/auth/')
+	const isAuthApiCall = url.pathname === '/api/v1/auth' || url.pathname.startsWith('/api/v1/auth/')
 
 	const isMainDomainApiCall =
 		(url.pathname === '/api' || url.pathname.startsWith('/api/')) && !isAuthApiCall
@@ -131,7 +176,7 @@ export function middleware(req: NextRequest) {
 	if (isStatusPath) {
 		const subPath = url.pathname.replace(/^\/status/, '') || '/'
 		const statusUrl = isDev
-			? new URL(`http://localhost:3001${subPath}${url.search}`)
+			? new URL(`http://localhost:3000${subPath}${url.search}`)
 			: new URL(`https://status.voidpresence.com${subPath}${url.search}`)
 
 		return NextResponse.redirect(statusUrl, 307)

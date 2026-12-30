@@ -21,6 +21,7 @@ function getClientIp(req: Request): string {
 	if (forwardedFor && forwardedFor.trim().length > 0) {
 		return forwardedFor.split(',')[0]?.trim() ?? '127.0.0.1'
 	}
+
 	return '127.0.0.1'
 }
 
@@ -29,12 +30,15 @@ async function checkRateLimit(ip: string) {
 	const blockKey = `rl:block:${ip}`
 
 	const isBlocked = await redis.get<number>(blockKey)
+
 	if (isBlocked) {
 		const ttl = await redis.ttl(blockKey)
+
 		return { blocked: true, remainingMs: ttl * 1000 }
 	}
 
 	const requests = await redis.incr(freqKey)
+
 	if (requests === 1) {
 		await redis.expire(freqKey, 1)
 	}
@@ -51,6 +55,7 @@ async function registerFail(ip: string) {
 	const blockKey = `rl:block:${ip}`
 
 	const fails = await redis.incr(failKey)
+
 	if (fails === 1) {
 		await redis.expire(failKey, 60)
 	}
@@ -66,6 +71,7 @@ export async function createPresenceConfig(
 	body: Omit<AddConfigBody, 'kind'>
 ): Promise<string> {
 	const ref = db.ref('presence-configs').push()
+
 	await ref.set({
 		...body,
 		authorId,
@@ -73,6 +79,7 @@ export async function createPresenceConfig(
 	})
 
 	const id = ref.key || 'unknown'
+
 	await db.ref(`users/${authorId}/configs/presence/${id}`).set(true)
 
 	await db.ref('activity/configs').set({
@@ -90,6 +97,7 @@ export async function createStatusConfig(
 	body: Omit<AddConfigBody, 'kind'>
 ): Promise<string> {
 	const ref = db.ref('status-configs').push()
+
 	await ref.set({
 		...body,
 		authorId,
@@ -97,6 +105,7 @@ export async function createStatusConfig(
 	})
 
 	const id = ref.key || 'unknown'
+
 	await db.ref(`users/${authorId}/configs/status/${id}`).set(true)
 
 	await db.ref('activity/configs').set({
@@ -151,6 +160,7 @@ export async function POST(req: Request, ctx: { params: Promise<Params> | Params
 
 		if (!body.kind || (body.kind !== 'presence' && body.kind !== 'status')) {
 			await registerFail(ip)
+
 			return NextResponse.json(
 				{ error: 'InvalidKind', message: 'kind must be "presence" or "status"' },
 				{ status: 400 }
@@ -159,6 +169,7 @@ export async function POST(req: Request, ctx: { params: Promise<Params> | Params
 
 		if (!body.title || !body.configData) {
 			await registerFail(ip)
+
 			return NextResponse.json(
 				{ error: 'InvalidPayload', message: 'title and configData are required' },
 				{ status: 400 }
@@ -166,8 +177,10 @@ export async function POST(req: Request, ctx: { params: Promise<Params> | Params
 		}
 
 		const userSnap = await db.ref(`users/${authorId}`).get()
+
 		if (!userSnap.exists()) {
 			await registerFail(ip)
+
 			return NextResponse.json(
 				{ error: 'AuthorNotFound', message: 'Author does not exist' },
 				{ status: 404 }
@@ -195,6 +208,7 @@ export async function POST(req: Request, ctx: { params: Promise<Params> | Params
 		return NextResponse.json({ id: createdId }, { status: 200 })
 	} catch (err) {
 		const message = err instanceof Error ? err.message : JSON.stringify(err)
+
 		return NextResponse.json({ error: 'InternalError', message }, { status: 500 })
 	}
 }

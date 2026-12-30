@@ -1,0 +1,235 @@
+---
+title: Plugin API
+description: Full reference for VoidPlugin, PluginContext and PresencePayload.
+---
+
+# Plugin API
+
+## Minimal plugin
+
+Drop a `.js` file into `%APPDATA%\Void Presence\plugins\`. The app hot-loads it instantly.
+
+```js
+// hello.js
+module.exports = {
+  id: 'hello',           // unique, lowercase, no spaces
+  nameKey: 'Hello',      // display name shown in the UI
+  version: '1.0.0',
+  builtin: false,
+  priority: 60,          // higher = overrides lower-priority plugins
+  locked: false,
+  controls: [],
+
+  start(ctx) {
+    // called when the plugin is enabled
+    // ctx.readSettings(), ctx.sendLog(), ctx.writeConfig()…
+  },
+
+  stop() {},
+
+  onUpdate(cb) {
+    this._cb = cb         // store the callback to trigger presence updates
+  },
+
+  getPayload() {
+    return {
+      source: 'hello',
+      details: 'Hello from plugin',
+      state: 'it works!',
+      activityType: 'playing',
+      priority: 60,
+    }
+  },
+}
+```
+
+## VoidPlugin interface
+
+Every plugin must export an object satisfying `VoidPlugin`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | ✓ | Unique identifier. Lowercase, no spaces. Conflicts with a builtin id are rejected. |
+| `nameKey` | `string` | ✓ | Display name shown on the plugin card. |
+| `version` | `string` | ✓ | SemVer string, e.g. `'1.0.0'`. |
+| `builtin` | `boolean` | ✓ | Always `false` for external plugins. |
+| `priority` | `number` | ✓ | Higher wins. Builtins: `default=0`, `hardware=50`, `smtc=70`. Use `75+` to beat everything. |
+| `locked` | `boolean?` | — | When `true`, always enabled, cannot be toggled off. |
+| `exclusive` | `boolean?` | — | When `true` and payload is non-null, blocks all lower-priority plugins entirely. |
+| `waitForWorker` | `boolean?` | — | Don't send first presence update until plugin has received a message from its worker. |
+| `controls` | `PluginControl[]` | ✓ | UI controls rendered on the plugin card. Use `[]` if none. |
+| `start(ctx)` | `Promise<void> \| void` | ✓ | Called when enabled. Start timers, workers, file watchers here. |
+| `stop()` | `Promise<void> \| void` | ✓ | Called when disabled or app shuts down. Clean up all timers and workers. |
+| `onUpdate(cb)` | `void` | ✓ | App passes a throttled callback. Call it whenever your payload changes. |
+| `onConfigChanged?(key)` | `void` | — | Called when a shared config file changes. Use to reset cycle indices. |
+| `getPayload()` | `PresencePayload \| null` | ✓ | Return current payload or `null` to pass through to next plugin. |
+
+## PresencePayload
+
+Return this from `getPayload()`. Return `null` when the plugin has nothing to show.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `source` | `string` | Plugin id — shown in logs |
+| `details` | `string` | Top text line in Discord |
+| `state` | `string` | Second text line |
+| `activityType` | `'playing' \| 'streaming' \| 'listening' \| 'watching' \| 'competing'` | Activity verb |
+| `priority` | `number` | Higher wins |
+| `assets?` | `{ large_image, large_text, small_image, small_text }` | Images |
+| `buttons?` | `{ label, url }[]` | Up to 2 Discord buttons |
+| `party?` | `{ size: [current, max] }` | Party size indicator |
+
+## PluginContext
+
+The `ctx` object passed to `start(ctx)`.
+
+| Method / Property | Returns | Description |
+| --- | --- | --- |
+| `ctx.readSettings()` | `Promise<Settings>` | Full app settings (clientId, intervals, toggles…) |
+| `ctx.readFiltersState()` | `Promise<ConfigState>` | Active filters (musicFilter, hardwareMonitorEnabled…) |
+| `ctx.readConfig(name)` | `Promise<object \| null>` | Read a JSON config — plugin-private storage first, then shared userData |
+| `ctx.writeConfig(name, data)` | `Promise<void>` | Write JSON to `plugins-data/{pluginId}/{name}.json` |
+| `ctx.sendLog(msg, level?)` | `void` | Send to in-app log. Levels: `'info' \| 'warn' \| 'error' \| 'success'` |
+| `ctx.userDataPath` | `string` | Absolute path to Electron userData directory |
+| `ctx.pluginDir` | `string \| null` | Absolute path to this plugin's folder (null for single-file plugins) |
+
+## Shared config files
+
+`ctx.readConfig(name)` looks for `plugins-data/{pluginId}/{name}.json` first, then falls back to the root userData directory.
+
+| name | File | Shape |
+| --- | --- | --- |
+| `'image-cycles'` | `image-cycles.json` | `{ cycles: [{ largeImage, largeText, smallImage, smallText }] }` |
+| `'buttons-config'` | `buttons-config.json` | `{ pairs: [{ label1, url1, label2?, url2? }] }` |
+| `'cycles-config'` | `cycles-config.json` | `{ entries: [{ details, state }] }` |
+| `'activity-type'` | `activity-type.json` | `{ type: 'playing' \| 'watching' \| 'listening' \| 'competing' }` |
+| `'timer-config'` | `timer-config.json` | `{ updateIntervalSec, updateIntervalSecStatus }` |
+| `'party-config'` | `party-config.json` | `{ entries: [{ sizeCurrent, sizeMax }] }` |
+| `'timestamp-config'` | `timestamp-config.json` | `{ mode, rangeMin, rangeMax, persistOffsetSec, nowMode, timeCycles }` |
+
+## Plugin controls
+
+Controls are rendered automatically on the plugin card. Three types are supported.
+
+```js
+controls: [
+  // Toggle — wired to an IPC method (builtins only; use input for external plugins)
+  {
+    type: 'toggle',
+    id: 'my-toggle',
+    labelKey: 'Enable feature',
+    hintKey: 'Turns the feature on or off',
+    storageKey: 'myFeatureEnabled',
+    ipcMethod: 'setMyFeature',
+    defaultValue: false,
+  },
+
+  // Select — renders a button group (builtins only)
+  {
+    type: 'select',
+    id: 'my-mode',
+    labelKey: 'Mode',
+    storageKey: 'myMode',
+    ipcMethod: 'setMyMode',
+    defaultValue: 'fast',
+    options: [
+      { value: 'fast',   labelKey: 'Fast'   },
+      { value: 'normal', labelKey: 'Normal' },
+      { value: 'slow',   labelKey: 'Slow'   },
+    ],
+  },
+
+  // Input — text field, auto-saved after 600ms. Works for external plugins.
+  {
+    type: 'input',
+    id: 'my-token',
+    labelKey: 'API token',
+    hintKey: 'Your secret token',
+    storageKey: 'myToken',
+    placeholder: 'paste token here',
+    defaultValue: '',
+  },
+]
+```
+
+> **Note** — `toggle` and `select` call `window.electronAPI[ipcMethod](value)` directly. External plugins cannot register IPC handlers, so these controls will render but do nothing. Use `input` for all user-facing settings in external plugins.
+
+## Folder plugin + worker.js
+
+For CPU-intensive tasks, ship a `worker.js` in the same folder. The app detects it via `ctx.pluginDir` and you can run it in a Worker thread.
+
+```js
+// my-plugin/index.js
+const { Worker } = require('worker_threads')
+const path = require('path')
+
+let _worker = null
+let _updateCb = null
+let _payload = null
+
+module.exports = {
+  id: 'my-plugin',
+  // ...other fields...
+  start(ctx) {
+    _worker = new Worker(path.join(ctx.pluginDir, 'worker.js'))
+    _worker.on('message', msg => {
+      if (msg.type === 'result') {
+        _payload = { source: 'my-plugin', details: msg.value, priority: 60 }
+        _updateCb?.()
+      }
+    })
+  },
+  stop() { _worker?.terminate(); _worker = null },
+  onUpdate(cb) { _updateCb = cb },
+  getPayload() { return _payload },
+}
+
+// my-plugin/worker.js
+const { parentPort } = require('worker_threads')
+setInterval(() => {
+  parentPort.postMessage({ type: 'result', value: 'data from worker' })
+}, 5000)
+```
+
+## Native npm modules
+
+Add a `package.json` to your plugin folder. The app runs `npm install` automatically on first load. If native `.node` files are found, it runs `electron-rebuild` to recompile them against the correct Electron ABI. A `.rebuilt` marker file prevents repeated rebuilds.
+
+## manifest.json
+
+Add a `manifest.json` so the auto-manifest script can pick up metadata without evaluating your code.
+
+```json
+{
+  "id": "my-plugin",
+  "title": "My Plugin",
+  "description": "What it does",
+  "author": "YourGitHubUsername",
+  "version": "1.0.0",
+  "tags": ["tag1", "tag2"],
+  "preview": {
+    "activityType": "playing",
+    "slides": ["First preview line", "Second preview line"]
+  }
+}
+```
+
+## Read control values from storage
+
+```js
+const fs = require('fs')
+const path = require('path')
+
+function readState(ctx, key, fallback = '') {
+  try {
+    const file = path.join(ctx.userDataPath, `plugin-${module.exports.id}-state.json`)
+    const data = JSON.parse(fs.readFileSync(file, 'utf-8'))
+    return data[key] ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+// In start(ctx):
+const token = readState(ctx, 'myToken', '')
+```

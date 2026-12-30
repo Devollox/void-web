@@ -13,23 +13,30 @@ export function encryptUserId(userId: string): string {
 	const iv = crypto.randomBytes(12)
 	const cipher = crypto.createCipheriv(ALGORITHM, ENCRYPTION_BUFFER, iv)
 	let encrypted = cipher.update(userId, 'utf8', 'hex')
+
 	encrypted += cipher.final('hex')
 	const authTag = cipher.getAuthTag().toString('hex')
+
 	return `${iv.toString('hex')}-${encrypted}-${authTag}`
 }
 
 export function decryptUserId(hash: string): string | null {
 	try {
 		const [ivHex, encryptedHex, authTagHex] = hash.split('-')
+
 		if (!ivHex || !encryptedHex || !authTagHex) return null
+
 		const decipher = crypto.createDecipheriv(
 			ALGORITHM,
 			ENCRYPTION_BUFFER,
 			Buffer.from(ivHex, 'hex')
 		)
+
 		decipher.setAuthTag(Buffer.from(authTagHex, 'hex'))
 		let decrypted = decipher.update(encryptedHex, 'hex', 'utf8')
+
 		decrypted += decipher.final('utf8')
+
 		return decrypted
 	} catch {
 		return null
@@ -38,7 +45,14 @@ export function decryptUserId(hash: string): string | null {
 
 const UID_SECRET = process.env.UID_SECRET!
 
-export function makeInternalUid(provider: string, providerUserId: string) {
+export function makeEmailUid(email: string): string {
+	return crypto
+		.createHmac('sha256', UID_SECRET)
+		.update(email.toLowerCase().trim())
+		.digest('hex')
+}
+
+export function makeInternalUid(provider: string, providerUserId: string): string {
 	return crypto
 		.createHmac('sha256', UID_SECRET)
 		.update(`${provider}:${providerUserId}`)

@@ -1,0 +1,48 @@
+---
+title: Payload & logs
+description: What gets sent to Discord and how to read the in-app logs.
+---
+
+# Payload & logs
+
+The **current payload** panel below the main card shows exactly what is being sent to Discord on each tick.
+
+## Payload fields
+
+| Field | Description |
+| --- | --- |
+| `details` | Top text line in Discord |
+| `state` | Second text line |
+| `largeImage` | Main artwork key from your Discord app's Rich Presence assets |
+| `largeText` | Hover text on the large image |
+| `smallImage` | Small overlay icon key |
+| `smallText` | Hover text on the small icon |
+| `button1` | First clickable button — label and URL |
+| `button2` | Second clickable button — label and URL (optional) |
+| `activityType` | `playing` / `watching` / `listening` / `competing` |
+| `startTimestamp` | Unix ms — shown as elapsed time in Discord |
+| `endTimestamp` | Unix ms — shown as remaining time |
+| `partySize` | `[current, max]` — party size indicator |
+
+Empty fields are omitted from the payload. Discord will not render them.
+
+## Logs tab
+
+The **logs** tab collects a scrollable list of update entries. Each entry shows:
+
+- A colored dot: green = success, yellow = warn, red = error
+- The log message
+- Timestamp
+
+Logs are useful for debugging plugin start errors, RPC connection issues and config file read failures.
+
+## Activity types
+
+| Value | Discord shows |
+| --- | --- |
+| `playing` | Playing |
+| `watching` | Watching |
+| `listening` | Listening to |
+| `competing` | Competing in |
+
+The activity type is set globally in app settings and applies to all plugins unless a plugin overrides it in its own payload.

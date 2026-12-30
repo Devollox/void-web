@@ -6,9 +6,9 @@ import {
 	formatDate,
 	getSortDate,
 	mapReleaseAssets,
-	ReleaseAsset,
-	ReleaseDownloadsItem,
-	ReleaseType,
+	type ReleaseAsset,
+	type ReleaseDownloadsItem,
+	type ReleaseType,
 } from '@/lib/github-releases-common'
 import {
 	parseChromiumVersionFromNotes,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/parse-version'
 import { normalizeReleaseNotes } from '@/lib/release-notes'
 import { classifyRelease } from '@/lib/release-tags'
-import { extractPackageMeta, PackageJson } from './package-meta'
+import { extractPackageMeta, type PackageJson } from './package-meta'
 
 export interface ReleaseInfo {
 	version: string
@@ -135,12 +135,15 @@ export async function getReleases(): Promise<{
 				if (release.electronCurrent) {
 					lastElectronVersion = release.electronCurrent
 				}
+
 				if (release.chromiumCurrent) {
 					lastChromiumVersion = release.chromiumCurrent
 				}
+
 				if (release.nodeJsCurrent) {
 					lastNodeJsVersion = release.nodeJsCurrent
 				}
+
 				if (release.v8Current) {
 					lastV8Version = release.v8Current
 				}
@@ -155,7 +158,9 @@ export async function getReleases(): Promise<{
 			})
 			.sort((a, b) => {
 				const dateDiff = getSortDate(b).getTime() - getSortDate(a).getTime()
+
 				if (dateDiff !== 0) return dateDiff
+
 				return compareVersionsDesc(a.version, b.version)
 			})
 
@@ -247,6 +252,7 @@ export async function getReleaseDownloads(): Promise<ReleaseDownloadsResult> {
 		.sort((a, b) => {
 			const aTag = a.tag
 			const bTag = b.tag
+
 			return bTag.localeCompare(aTag, undefined, {
 				numeric: true,
 				sensitivity: 'base',
@@ -273,6 +279,7 @@ export async function getPackageJsonByTag(tag: string): Promise<PackageJson | nu
 
 	try {
 		const json = (await res.json()) as PackageJson
+
 		return json
 	} catch {
 		return null

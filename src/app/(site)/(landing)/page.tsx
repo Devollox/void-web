@@ -1,15 +1,14 @@
-import Footer from '@components/footer'
-import Page from '@components/page'
-import config from '@data/config.json'
-import PageHomeClient from './page-home-client'
+import BottomHighlight from '@/components/bottom-cta'
+import Feature from '@/components/features'
+import Hero from '@/components/hero/'
+import Page from '@/components/page'
 
 export default function PageHome() {
 	return (
-		<Page home={true}>
-			<PageHomeClient config={config} />
-			<section style={{ scrollSnapAlign: 'start' }}>
-				<Footer />
-			</section>
+		<Page>
+			<Hero />
+			<Feature />
+			<BottomHighlight />
 		</Page>
 	)
 }

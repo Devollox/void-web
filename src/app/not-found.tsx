@@ -1,125 +1,45 @@
-import Footer from '@components/footer'
-import Page from '@components/page'
-import PageHeader from '@components/page-header'
-import { PanelLayout } from '@components/panel-layout'
+import Page from '@/components/page'
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
-import {
-	default as downloadStyles,
-	default as styles,
-} from './(site)/download/download.module.scss'
 
 export const metadata: Metadata = {
-	title: 'Page not found',
+	title: '404 — Page not found',
 	description: 'The page you requested does not exist or is no longer available.',
-	openGraph: {
-		title: 'Void Presence – Page not found',
-		description: 'The page you requested does not exist or is no longer available.',
-		url: '/not-found',
-	},
-	alternates: {
-		canonical: '/not-found',
-	},
 }
 
-export const leftNotFound = ({ text, url }: { text: string; url: string }) => (
-	<a href={url} className={downloadStyles.download_btn_primary}>
-		<span className={downloadStyles.asset_action_text}>{text}</span>
-	</a>
-)
-
-export const rightNotFound = (
-	<section
-		style={{
-			padding: 0,
-			width: '100%',
-			display: 'flex',
-		}}
-	>
-		<div
-			style={{
-				width: '100%',
-				display: 'flex',
-				justifyContent: 'center',
-			}}
-		>
-			<div
-				style={{
-					width: '100%',
-					borderRadius: 16,
-					background: '#1a1a1ae6',
-					border: '1px solid #ffffff0f',
-					boxShadow: '0 18px 45px rgba(0,0,0,0.8)',
-					padding: 20,
-				}}
-			>
-				<div
-					style={{
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'space-between',
-						marginBottom: 10,
-					}}
-				>
-					<h3
-						style={{
-							margin: 0,
-							fontSize: 16,
-							fontWeight: 600,
-							color: '#e5e7eb',
-						}}
-					>
-						Nothing to see here
-					</h3>
-				</div>
-
-				<div
-					style={{
-						borderRadius: 16,
-						minHeight: 220,
-						padding: 28,
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-					}}
-				>
-					<p
-						style={{
-							margin: 0,
-							maxWidth: 420,
-							fontSize: 13,
-							lineHeight: 1.6,
-							color: 'rgba(226,232,240,0.8)',
-						}}
-					>
-						The content you were looking for might have been moved, renamed, or deleted. Try going
-						back to the homepage or checking the downloads and docs sections.
-					</p>
-				</div>
-			</div>
-		</div>
-	</section>
-)
-
-export default async function NotFound() {
-	const headersList = await headers()
-	const host = headersList.get('x-forwarded-host') ?? headersList.get('host') ?? ''
-
-	const isApiHost = host.startsWith('api.')
-
-	const left = isApiHost
-		? leftNotFound({ text: 'Go to API page', url: '/' })
-		: leftNotFound({ text: 'Go to download page', url: '/download' })
-
+export default function NotFound() {
 	return (
 		<Page>
-			<PageHeader
-				title='Page not found'
-				subtitle='The page you requested does not exist or is no longer available.'
-			/>
+			<div className='mx-auto flex w-full max-w-[var(--homepage-max-width)] flex-1 flex-col px-5 pt-28 pb-24 sm:px-[var(--homepage-padding-inset)] sm:pt-32'>
+				<div className='flex flex-1 flex-col justify-center'>
+					<p className='mb-4 font-mono text-[11px] font-semibold tracking-widest text-text-muted uppercase'>
+						404
+					</p>
 
-			<PanelLayout left={left} right={rightNotFound} className={styles.not_found_panel} />
-			<Footer />
+					<h1 className='text-[32px] leading-[1.1] font-semibold tracking-[-0.015em] text-text-primary sm:text-[40px]'>
+						Page not found
+					</h1>
+
+					<p className='mt-4 max-w-[480px] text-[15px] leading-relaxed text-text-secondary'>
+						The page you requested does not exist or has been moved. Check the URL or head back
+						home.
+					</p>
+
+					<div className='mt-8 flex items-center gap-3'>
+						<a
+							href='/'
+							className='inline-flex h-9 items-center justify-center rounded-lg bg-[#e5e5e6] px-4 text-[13px] font-semibold text-[#09090a] transition-colors hover:bg-white'
+						>
+							Go home
+						</a>
+						<a
+							href='/presence'
+							className='inline-flex h-9 items-center justify-center rounded-lg border border-border bg-bg-secondary px-4 text-[13px] font-medium text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary'
+						>
+							Browse presences
+						</a>
+					</div>
+				</div>
+			</div>
 		</Page>
 	)
 }

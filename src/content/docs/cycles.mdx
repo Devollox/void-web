@@ -1,0 +1,40 @@
+---
+title: Cycles & rotation
+description: How text, image and button cycles interleave on each tick.
+---
+
+# Cycles & rotation
+
+Internally each list (text, images, buttons) is an ordered array of rows. On every tick Void Presence moves an index forward and uses the row at that position for the next Rich Presence update.
+
+## How it works
+
+- **Text cycle** — rows from the Details & State list provide the `details` and `state` lines in Discord.
+- **Image cycle** — rows from the images list control `largeImage`, `largeText`, `smallImage`, `smallText`.
+- **Button cycle** — rows from the button pairs list control the two clickable buttons. A missing second button is ignored by Discord.
+
+If a list has only one row, the same values repeat on every step while other lists still rotate through their own rows.
+
+## Cycle index
+
+The global cycle index advances by 1 on every tick. Each list picks `index % list.length` to allow lists of different lengths to interleave naturally.
+
+```
+tick 0 → text[0], image[0], buttons[0]
+tick 1 → text[1], image[1], buttons[1]
+tick 2 → text[2], image[0], buttons[0]  ← image list has 2 entries, button list has 2
+```
+
+## Update interval
+
+Set `update(sec)` to control how often the index advances. Discord enforces a minimum of ~15 seconds between presence updates — setting below 5 seconds may cause Discord to throttle.
+
+| Interval | Notes |
+| --- | --- |
+| 30s (default) | Safe, smooth rotation |
+| 5–15s | Fine for frequent changes |
+| < 5s | May be throttled by Discord |
+
+## Drag & drop reorder
+
+Rows in each list are draggable. Drag a row to change the order in which it appears in Discord.

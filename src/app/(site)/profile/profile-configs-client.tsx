@@ -1,11 +1,9 @@
 'use client'
 
-import { PresenceGrid } from '@/components/activity-grid/presence'
-import { StatusesGrid } from '@/components/activity-grid/statuses'
+import { PresenceGrid, StatusesGrid } from '@/components/card-grid'
+import { SearchBar } from '@/components/ui/search-bar'
 import type { BasicConfig, Config, Status } from '@/services/firebase'
-import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import styles from './profile-configs.module.scss'
 
 type Props = {
 	initialConfigs?: Config[]
@@ -17,12 +15,14 @@ type Props = {
 
 export function filterConfigs<T extends BasicConfig>(configs: T[], searchTerm: string): T[] {
 	const term = searchTerm.toLowerCase()
+
 	if (!term) return configs
+
 	return configs.filter(
-		config =>
-			config.title.toLowerCase().includes(term) ||
-			config.author.toLowerCase().includes(term) ||
-			config.description.toLowerCase().includes(term)
+		c =>
+			c.title.toLowerCase().includes(term) ||
+			c.author.toLowerCase().includes(term) ||
+			c.description.toLowerCase().includes(term)
 	)
 }
 
@@ -34,6 +34,7 @@ export function ProfileConfigsClient({
 	loading = false,
 }: Props) {
 	const [searchTerm, setSearchTerm] = useState('')
+
 	const liveConfigs = configs ?? initialConfigs
 	const liveStatuses = statuses ?? initialStatuses
 
@@ -41,62 +42,55 @@ export function ProfileConfigsClient({
 		() => filterConfigs(liveConfigs, searchTerm),
 		[liveConfigs, searchTerm]
 	)
-
 	const filteredStatuses = useMemo(
 		() => filterConfigs(liveStatuses, searchTerm),
 		[liveStatuses, searchTerm]
 	)
 
+	const totalCount = filteredConfigs.length + filteredStatuses.length
+
 	return (
-		<section className={styles.profile_section}>
-			<div className={styles.profile_configs_layout}>
-				<div className={styles.profile_header_row}>
-					<div className={styles.profile_header_title}>Your configs</div>
-				</div>
+		<section>
+			<div className='flex items-center justify-between gap-4'>
+				<SearchBar
+					value={searchTerm}
+					onChange={setSearchTerm}
+					placeholder='Search configs…'
+					count={searchTerm ? totalCount : undefined}
+					countLabel='found'
+				/>
+			</div>
 
-				<form className={styles.profile_search_container} onSubmit={e => e.preventDefault()}>
-					<Search className={styles.profile_search_icon} />
-					<input
-						className={styles.search}
-						type='text'
-						placeholder='Search by title or description...'
-						name='q'
-						value={searchTerm}
-						onChange={e => setSearchTerm(e.target.value)}
-					/>
-					{searchTerm && (
-						<button
-							type='button'
-							className={styles.search_clear_btn}
-							onClick={() => setSearchTerm('')}
-						>
-							<X size={16} />
-						</button>
-					)}
-				</form>
+			<div>
+				<div className='mb-4 flex items-center gap-3'>
+					<p className='text-[11px] font-semibold tracking-widest text-text-muted uppercase'>
+						Presences
+					</p>
+					<span className='text-[13px] text-text-tertiary'>{filteredConfigs.length}</span>
+				</div>
+				<PresenceGrid
+					configs={filteredConfigs}
+					loading={loading}
+					allowDelete={true}
+					forceOwnerMode={true}
+				/>
+			</div>
 
-				<div className={styles.profile_stats_row}>
-					<span>{filteredConfigs.length} presence found</span>
-				</div>
-				<div className={styles.profile_stats_row}>
-					<span>{filteredStatuses.length} statuses found</span>
-				</div>
+			<div className='my-8 h-px bg-border' />
 
-				<div className={styles.themes_right_side}>
-					<PresenceGrid
-						configs={filteredConfigs}
-						loading={loading}
-						allowDelete={true}
-						forceOwnerMode={true}
-					/>
-					<div style={{ marginTop: '20px' }} />
-					<StatusesGrid
-						configs={filteredStatuses}
-						loading={loading}
-						allowDelete={true}
-						forceOwnerMode={true}
-					/>
+			<div>
+				<div className='mb-4 flex items-center gap-3'>
+					<p className='text-[11px] font-semibold tracking-widest text-text-muted uppercase'>
+						Statuses
+					</p>
+					<span className='text-[13px] text-text-tertiary'>{filteredStatuses.length}</span>
 				</div>
+				<StatusesGrid
+					configs={filteredStatuses}
+					loading={loading}
+					allowDelete={true}
+					forceOwnerMode={true}
+				/>
 			</div>
 		</section>
 	)

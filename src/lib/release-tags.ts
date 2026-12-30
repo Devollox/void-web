@@ -13,10 +13,15 @@ export function parseBuildTagFromTagName(tagName: string | undefined): string | 
 	const lower = tagName.toLowerCase()
 
 	if (/-nightly\b/.test(lower)) return 'nightly'
+
 	if (/-stable\b/.test(lower)) return 'stable'
+
 	if (/-alpha\b/.test(lower)) return 'alpha'
+
 	if (/-beta\b/.test(lower)) return 'beta'
+
 	if (/-pre[-_]?release\b/.test(lower)) return 'pre-release'
+
 	if (/-broken\b/.test(lower) || /-(failed|borked)\b/.test(lower)) {
 		return 'broken'
 	}

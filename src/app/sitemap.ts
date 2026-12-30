@@ -18,11 +18,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		createRoute('/presence', 0.7),
 		createRoute('/statuses', 0.7),
 		createRoute('/plugins', 0.7),
-		createRoute('/schedule/application', 0.6),
-		createRoute('/schedule/installer', 0.6),
-		createRoute('/schedule/updates', 0.6),
-		createRoute('/schedule/application/downloads', 0.6),
-		createRoute('/schedule/installer/downloads', 0.6),
-		createRoute('/schedule/updates/downloads', 0.6),
 	]
 }
