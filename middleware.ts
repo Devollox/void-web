@@ -69,14 +69,11 @@ export function middleware(req: NextRequest) {
 		'/terms',
 	]
 
-	const isMainPath = MAIN_PATHS.some(
-		path => url.pathname === path || url.pathname.startsWith(`${path}/`)
-	)
-
-	if (
-		(isStatusSubdomain || isApiSubdomain || isWebhookSubdomain) &&
+	const isMainPath =
+		MAIN_PATHS.some(path => url.pathname === path || url.pathname.startsWith(`${path}/`)) ||
 		url.pathname.endsWith('.svg')
-	) {
+
+	if ((isStatusSubdomain || isApiSubdomain || isWebhookSubdomain) && isMainPath) {
 		const mainOrigin = isDev ? 'http://localhost:3000' : 'https://voidpresence.com'
 
 		return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, mainOrigin), 307)
