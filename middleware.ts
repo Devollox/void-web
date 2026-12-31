@@ -67,6 +67,7 @@ export function middleware(req: NextRequest) {
 		'/statuses',
 		'/privacy',
 		'/terms',
+		'/favicons',
 	]
 
 	const isMainPath =
