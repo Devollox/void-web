@@ -70,7 +70,7 @@ export default async function Footer() {
 							className='inline-flex items-center gap-2.5 text-text-primary transition-opacity duration-[var(--speed-fast)] hover:opacity-80'
 						>
 							<img
-								src='https://voidpresence.com/welcome.svg'
+								src='/welcome.svg'
 								alt='Void Presence'
 								className='h-[32px] w-auto'
 							/>

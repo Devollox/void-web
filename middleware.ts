@@ -73,7 +73,10 @@ export function middleware(req: NextRequest) {
 		path => url.pathname === path || url.pathname.startsWith(`${path}/`)
 	)
 
-	if ((isStatusSubdomain || isApiSubdomain || isWebhookSubdomain) && isMainPath) {
+	if (
+		(isStatusSubdomain || isApiSubdomain || isWebhookSubdomain) &&
+		url.pathname.endsWith('.svg')
+	) {
 		const mainOrigin = isDev ? 'http://localhost:3000' : 'https://voidpresence.com'
 
 		return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, mainOrigin), 307)
