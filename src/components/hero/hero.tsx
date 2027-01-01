@@ -35,9 +35,9 @@ export default async function Hero() {
 				</div>
 
 				<AnnouncementBadge
-					href='/changelogs'
-					label='Changelogs'
-					ariaLabel='View recent changelogs'
+					href='/changelog'
+					label='Changelog'
+					ariaLabel='View recent changelog'
 				/>
 			</div>
 
