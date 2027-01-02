@@ -32,12 +32,16 @@ export function SuccessClient() {
 				</p>
 
 				<p className='text-center text-[13px] leading-relaxed text-text-secondary'>
-					Your account is now linked to Void Presence. You can return to the app.
+					{done
+						? 'Your account is now linked to Void Presence. You can return to the app.'
+						: 'Confirm the browser permission to complete sign in.'}
 				</p>
 
-				<p className='text-center text-[11px] leading-relaxed text-text-muted'>
-					{done ? 'You can close this tab' : 'Finalizing connection…'}
-				</p>
+				{done && (
+					<p className='text-center text-[11px] leading-relaxed text-text-muted'>
+						You can close this tab
+					</p>
+				)}
 			</div>
 		</div>
 	)
