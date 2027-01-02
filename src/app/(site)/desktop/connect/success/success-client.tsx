@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 export function SuccessClient() {
-	const [sent, setSent] = useState(false)
+	const [done, setDone] = useState(false)
 
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search)
@@ -15,8 +15,9 @@ export function SuccessClient() {
 			const url = new URL(callback)
 
 			if (url.protocol === 'http:' && url.hostname === '127.0.0.1') {
-				fetch(url.toString(), { mode: 'no-cors' }).catch(() => {})
-				setTimeout(() => setSent(true), 0)
+				fetch(url.toString(), { mode: 'no-cors' })
+					.then(() => setDone(true))
+					.catch(() => setDone(true))
 			}
 		} catch {}
 	}, [])
@@ -35,7 +36,7 @@ export function SuccessClient() {
 				</p>
 
 				<p className='text-center text-[11px] leading-relaxed text-text-muted'>
-					{sent ? 'You can close this tab' : 'Finalizing connection…'}
+					{done ? 'You can close this tab' : 'Finalizing connection…'}
 				</p>
 			</div>
 		</div>
