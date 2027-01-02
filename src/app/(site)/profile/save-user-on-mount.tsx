@@ -15,7 +15,7 @@ export function normalizeTag(tag?: string): string | null {
 
 export function SaveUserOnMount() {
 	const { data: session, status } = useSession()
-	const user = session?.user as Session['user'] & { provider?: string }
+	const user = session?.user as Session['user'] & { provider?: string; tag?: string | null }
 	const sentRef = useRef(false)
 
 	useEffect(() => {
@@ -34,6 +34,7 @@ export function SaveUserOnMount() {
 				userId: String(user.id),
 				name: user.name,
 				avatar: user.image,
+				tag: user.tag ?? undefined,
 				provider: user.provider ?? null,
 			}),
 		}).catch(() => {

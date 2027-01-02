@@ -8,6 +8,7 @@ declare module 'next-auth' {
 		provider?: string
 		user: {
 			id: string
+			tag?: string | null
 		} & DefaultSession['user']
 	}
 
@@ -22,5 +23,6 @@ declare module 'next-auth/jwt' {
 		id?: string
 		firebaseToken?: string
 		provider?: string
+		tag?: string | null
 	}
 }

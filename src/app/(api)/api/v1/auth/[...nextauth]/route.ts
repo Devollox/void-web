@@ -89,6 +89,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 				token.accessToken = (account as any).access_token
 				token.provider = account.provider
 
+				if (account.provider === 'discord') {
+					const discriminator = (profile as any)?.discriminator
+					token.tag = discriminator && discriminator !== '0' ? discriminator : null
+				}
+
 				const email =
 					(user as any)?.email ||
 					(profile as any)?.email ||
@@ -140,6 +145,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 			if (session.user) {
 				;(session.user as any).id = String(token.id || token.sub || '')
 				;(session.user as any).provider = (session as any).provider
+				;(session.user as any).tag = token.tag ?? null
 			}
 
 			return session
